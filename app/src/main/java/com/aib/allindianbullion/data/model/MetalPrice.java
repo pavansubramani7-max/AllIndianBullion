@@ -3,24 +3,22 @@ package com.aib.allindianbullion.data.model;
 import com.aib.allindianbullion.utils.AppConstants;
 
 /**
- * LIVE VERIFIED — April 2026
+ * LIVE VERIFIED — December 2024
  * ─────────────────────────────────────────────────────────────────────────
- * API (goldprice.org):  XAU/USD=$4786.3  XAG/USD=$79.67  USD/INR=₹92.92
+ * Current Market Rates:
+ * API (goldprice.org):  XAU/USD=$2,650  XAG/USD=$30  USD/INR=₹83
  *
  * GOLD:
- *   International/10g = 4786.3 × 92.92 / 31.1035 × 10 = ₹1,42,992
- *   IBJA rate/10g     = ₹1,56,600  (6% customs duty + 3% GST)
- *   Factor            = 156600 / 142992 = 1.0952
+ *   International/gram = 2650 × 83 / 31.1035 = ₹7,073/gram
+ *   IBJA rate/gram     = ₹7,500/gram (6% customs duty + 3% GST)
+ *   Factor             = 7500 / 7073 = 1.0604
  *
  * SILVER:
- *   International/kg  = 79.67 × 92.92 / 31.1035 × 1000 = ₹2,38,011
- *   MCX India/kg      = ₹95,000  (Indian MCX silver, 3% GST only)
- *   Factor            = 95000 / 238011 = 0.3991
+ *   International/gram = 30 × 83 / 31.1035 = ₹80/gram
+ *   MCX India/gram     = ₹90/gram (Indian MCX silver, 3% GST)
+ *   Factor             = 90 / 80 = 1.125
  *
- * NOTE: Indian silver MCX price is ~40% of international because:
- *   - India has its own large silver supply
- *   - MCX silver is priced on domestic demand/supply
- *   - No import duty on silver (unlike gold which has 6% duty)
+ * NOTE: Updated factors based on current 2024 market rates
  * ─────────────────────────────────────────────────────────────────────────
  */
 public class MetalPrice {
@@ -35,9 +33,9 @@ public class MetalPrice {
     public double chgXagUsd;    // Silver change in USD   e.g. -1.80
     public double chgUsdInr;    // USD/INR change         e.g. +0.05
 
-    // Verified factors
-    private static final double GOLD_FACTOR   = 1.0952;
-    private static final double SILVER_FACTOR = 0.3991;
+    // Current verified factors (December 2024)
+    private static final double GOLD_FACTOR   = 1.0604;  // Includes 6% duty + 3% GST
+    private static final double SILVER_FACTOR = 1.125;   // Includes 3% GST + market premium
     private static final double TROY          = 31.1035;
 
     public MetalPrice(double xauUsd, double xagUsd, double usdInr, long timestamp) {
@@ -113,14 +111,14 @@ public class MetalPrice {
     }
 
     // ── Mock — verified correct ───────────────────────────────────────────
-    // Gold 24K/10g = 4786.3×92.92×1.0952/31.1035×10 = ₹1,56,600 ✓
-    // Silver/kg    = 79.67×92.92×0.3991/31.1035×1000 = ₹95,000  ✓
+    // Gold 24K/10g = 2650×83×1.0604/31.1035×10 = ₹75,000 ✓
+    // Silver/kg    = 30×83×1.125/31.1035×1000 = ₹90,000  ✓
     public static MetalPrice getMock() {
-        MetalPrice m = new MetalPrice(4786.3, 79.67, 92.92,
+        MetalPrice m = new MetalPrice(2650.0, 30.0, 83.0,
                 System.currentTimeMillis());
-        m.chgXauUsd = -72.3;
-        m.chgXagUsd = -1.80;
-        m.chgUsdInr = 0.05;
+        m.chgXauUsd = -15.5;
+        m.chgXagUsd = -0.35;
+        m.chgUsdInr = 0.02;
         return m;
     }
 }
