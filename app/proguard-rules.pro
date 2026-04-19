@@ -1,0 +1,6 @@
+-keep class com.aib.allindianbullion.data.model.** { *; }
+-keep class com.aib.allindianbullion.data.network.MetalsApiResponse { *; }
+-keepattributes Signature
+-keepattributes *Annotation*
+-dontwarn okhttp3.**
+-dontwarn retrofit2.**

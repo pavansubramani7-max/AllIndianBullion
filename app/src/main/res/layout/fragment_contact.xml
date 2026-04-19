@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/background_primary">
+
+    <TextView android:layout_width="match_parent" android:layout_height="56dp"
+        android:text="Contact Us" android:textColor="@color/gold_primary"
+        android:textSize="18sp" android:textStyle="bold"
+        android:gravity="center_vertical" android:paddingStart="16dp"
+        android:background="@color/background_primary"/>
+    <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/gold_dark"/>
+
+    <ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" android:padding="16dp">
+
+            <!-- Business Card -->
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="vertical" android:background="@drawable/bg_card_gold_border"
+                android:padding="16dp" android:layout_marginBottom="16dp">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="horizontal" android:gravity="center_vertical"
+                    android:layout_marginBottom="16dp">
+                    <ImageView android:layout_width="44dp" android:layout_height="44dp"
+                        android:src="@drawable/ic_gold_coin" android:layout_marginEnd="12dp"/>
+                    <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:orientation="vertical">
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:text="@string/app_name" android:textColor="@color/gold_primary"
+                            android:textSize="16sp" android:textStyle="bold"/>
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:text="@string/tagline" android:textColor="@color/text_muted" android:textSize="12sp"/>
+                    </LinearLayout>
+                </LinearLayout>
+                <View android:layout_width="match_parent" android:layout_height="1dp"
+                    android:background="@color/border_gold" android:layout_marginBottom="8dp"/>
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="8dp">
+                    <ImageView android:layout_width="16dp" android:layout_height="16dp"
+                        android:src="@drawable/ic_location_city" android:layout_marginEnd="10dp"/>
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="@string/address" android:textColor="@color/text_secondary" android:textSize="13sp"/>
+                </LinearLayout>
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="8dp">
+                    <ImageView android:layout_width="16dp" android:layout_height="16dp"
+                        android:src="@drawable/ic_home" android:layout_marginEnd="10dp"/>
+                    <TextView android:id="@+id/tv_phone" android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" android:text="@string/phone"
+                        android:textColor="@color/gold_primary" android:textSize="13sp"/>
+                </LinearLayout>
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="8dp">
+                    <ImageView android:layout_width="16dp" android:layout_height="16dp"
+                        android:src="@drawable/ic_mail" android:layout_marginEnd="10dp"/>
+                    <TextView android:id="@+id/tv_email" android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" android:text="@string/email"
+                        android:textColor="@color/gold_primary" android:textSize="13sp"/>
+                </LinearLayout>
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="8dp">
+                    <ImageView android:layout_width="16dp" android:layout_height="16dp"
+                        android:src="@drawable/ic_trending_up" android:layout_marginEnd="10dp"/>
+                    <TextView android:id="@+id/tv_website" android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" android:text="@string/website"
+                        android:textColor="@color/gold_primary" android:textSize="13sp"/>
+                </LinearLayout>
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="horizontal" android:gravity="center_vertical">
+                    <ImageView android:layout_width="16dp" android:layout_height="16dp"
+                        android:src="@drawable/ic_calculate" android:layout_marginEnd="10dp"/>
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="@string/hours" android:textColor="@color/text_secondary" android:textSize="13sp"/>
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Social Row -->
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="horizontal" android:layout_marginBottom="24dp">
+                <LinearLayout android:id="@+id/btn_whatsapp" android:layout_width="0dp"
+                    android:layout_height="64dp" android:layout_weight="1"
+                    android:orientation="vertical" android:gravity="center"
+                    android:layout_marginEnd="8dp" android:background="@drawable/bg_card_subtle">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="💬" android:textSize="20sp"/>
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="WhatsApp" android:textColor="@color/text_secondary" android:textSize="11sp"/>
+                </LinearLayout>
+                <LinearLayout android:id="@+id/btn_instagram" android:layout_width="0dp"
+                    android:layout_height="64dp" android:layout_weight="1"
+                    android:orientation="vertical" android:gravity="center"
+                    android:layout_marginEnd="8dp" android:background="@drawable/bg_card_subtle">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="📸" android:textSize="20sp"/>
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="Instagram" android:textColor="@color/text_secondary" android:textSize="11sp"/>
+                </LinearLayout>
+                <LinearLayout android:id="@+id/btn_twitter" android:layout_width="0dp"
+                    android:layout_height="64dp" android:layout_weight="1"
+                    android:orientation="vertical" android:gravity="center"
+                    android:background="@drawable/bg_card_subtle">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="🐦" android:textSize="20sp"/>
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="Twitter/X" android:textColor="@color/text_secondary" android:textSize="11sp"/>
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Enquiry Form -->
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="Send Enquiry" android:textColor="@color/text_primary"
+                android:textSize="15sp" android:textStyle="bold" android:layout_marginBottom="12dp"/>
+
+            <com.google.android.material.textfield.TextInputLayout android:id="@+id/til_name"
+                style="@style/Widget.AIB.TextInputLayout" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:hint="Full Name"
+                android:layout_marginBottom="12dp" app:startIconDrawable="@drawable/ic_home">
+                <com.google.android.material.textfield.TextInputEditText android:id="@+id/et_name"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:textColor="@color/text_primary"/>
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.textfield.TextInputLayout android:id="@+id/til_phone"
+                style="@style/Widget.AIB.TextInputLayout" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:hint="Phone Number"
+                android:layout_marginBottom="12dp" app:startIconDrawable="@drawable/ic_home">
+                <com.google.android.material.textfield.TextInputEditText android:id="@+id/et_phone"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:inputType="phone" android:textColor="@color/text_primary"/>
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.textfield.TextInputLayout android:id="@+id/til_email"
+                style="@style/Widget.AIB.TextInputLayout" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:hint="Email Address"
+                android:layout_marginBottom="12dp" app:startIconDrawable="@drawable/ic_mail">
+                <com.google.android.material.textfield.TextInputEditText android:id="@+id/et_email"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:inputType="textEmailAddress" android:textColor="@color/text_primary"/>
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.textfield.TextInputLayout android:id="@+id/til_city"
+                style="@style/Widget.AIB.TextInputLayout" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:hint="City"
+                android:layout_marginBottom="12dp" app:startIconDrawable="@drawable/ic_location_city">
+                <com.google.android.material.textfield.TextInputEditText android:id="@+id/et_city"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:textColor="@color/text_primary"/>
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <Spinner android:id="@+id/spinner_enquiry_type"
+                android:layout_width="match_parent" android:layout_height="52dp"
+                android:background="@drawable/bg_card_subtle"
+                android:layout_marginBottom="12dp" android:paddingStart="12dp"/>
+
+            <com.google.android.material.textfield.TextInputLayout android:id="@+id/til_message"
+                style="@style/Widget.AIB.TextInputLayout" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:hint="Message"
+                android:layout_marginBottom="20dp" app:startIconDrawable="@drawable/ic_mail">
+                <com.google.android.material.textfield.TextInputEditText android:id="@+id/et_message"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:inputType="textMultiLine" android:minLines="4"
+                    android:maxLength="500" android:textColor="@color/text_primary"/>
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <FrameLayout android:layout_width="match_parent" android:layout_height="50dp"
+                android:layout_marginBottom="24dp">
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_submit"
+                    android:layout_width="match_parent" android:layout_height="match_parent"
+                    android:text="@string/submit_enquiry"/>
+                <ProgressBar android:id="@+id/progress_submit"
+                    android:layout_width="24dp" android:layout_height="24dp"
+                    android:layout_gravity="center" android:visibility="gone"
+                    android:indeterminateTint="@color/black"/>
+            </FrameLayout>
+
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

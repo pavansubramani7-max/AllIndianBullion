@@ -1,0 +1,381 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/background_primary">
+
+    <!-- Toolbar -->
+    <LinearLayout android:layout_width="match_parent" android:layout_height="60dp"
+        android:orientation="horizontal" android:gravity="center_vertical"
+        android:paddingStart="16dp" android:paddingEnd="12dp"
+        android:background="@color/background_primary">
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:orientation="vertical">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="Live Rates" android:textColor="@color/gold_primary"
+                android:textSize="18sp" android:textStyle="bold"/>
+            <TextView android:id="@+id/tv_last_updated"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:textColor="@color/text_muted" android:textSize="10sp" android:text="Fetching..."/>
+        </LinearLayout>
+        <LinearLayout android:layout_width="wrap_content" android:layout_height="28dp"
+            android:orientation="horizontal" android:gravity="center_vertical"
+            android:background="@drawable/bg_price_up"
+            android:paddingStart="8dp" android:paddingEnd="8dp"
+            android:layout_marginEnd="8dp">
+            <View android:layout_width="6dp" android:layout_height="6dp"
+                android:background="@drawable/bg_live_dot" android:layout_marginEnd="5dp"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="LIVE" android:textColor="@color/price_up"
+                android:textSize="10sp" android:textStyle="bold"/>
+        </LinearLayout>
+        <ImageView android:id="@+id/btn_refresh" android:layout_width="36dp"
+            android:layout_height="36dp" android:src="@drawable/ic_trending_up"
+            android:padding="6dp" android:tint="@color/gold_primary"
+            android:background="@drawable/bg_section_card"/>
+    </LinearLayout>
+    <View android:layout_width="match_parent" android:layout_height="1dp"
+        android:background="@color/border_gold_bright"/>
+
+    <!-- Error Banner -->
+    <LinearLayout android:id="@+id/error_banner" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:padding="10dp"
+        android:background="#1A0F00" android:visibility="gone">
+        <TextView android:id="@+id/error_banner_text" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:textColor="#FFA500" android:textSize="12sp"/>
+    </LinearLayout>
+
+    <!-- Shimmer -->
+    <com.facebook.shimmer.ShimmerFrameLayout android:id="@+id/shimmer_layout"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:visibility="gone" android:padding="16dp">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical">
+            <View android:layout_width="match_parent" android:layout_height="80dp"
+                android:layout_marginBottom="10dp" android:background="@color/background_card"/>
+            <View android:layout_width="match_parent" android:layout_height="200dp"
+                android:background="@color/background_card"/>
+        </LinearLayout>
+    </com.facebook.shimmer.ShimmerFrameLayout>
+
+    <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+        android:id="@+id/swipe_refresh"
+        android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+
+        <ScrollView android:layout_width="match_parent" android:layout_height="match_parent"
+            android:overScrollMode="never">
+            <LinearLayout android:id="@+id/content_layout"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="vertical" android:padding="16dp">
+
+                <!-- ── INTERNATIONAL SPOT PRICES ──────────────────────── -->
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="horizontal" android:gravity="center_vertical"
+                    android:layout_marginBottom="10dp">
+                    <View android:layout_width="3dp" android:layout_height="16dp"
+                        android:background="@color/gold_primary" android:layout_marginEnd="8dp"/>
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="International Spot Prices"
+                        android:textColor="@color/text_primary" android:textSize="14sp" android:textStyle="bold"/>
+                </LinearLayout>
+
+                <!-- Spot row: Gold USD -->
+                <LinearLayout android:layout_width="match_parent" android:layout_height="56dp"
+                    android:orientation="horizontal" android:gravity="center_vertical"
+                    android:paddingStart="14dp" android:paddingEnd="14dp"
+                    android:background="@drawable/bg_section_card" android:layout_marginBottom="6dp">
+                    <TextView android:layout_width="28dp" android:layout_height="28dp"
+                        android:text="Au" android:textColor="@color/gold_primary"
+                        android:textSize="12sp" android:textStyle="bold" android:gravity="center"
+                        android:background="@color/border_gold" android:layout_marginEnd="10dp"/>
+                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                        android:layout_weight="1" android:orientation="vertical">
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:text="Gold (XAU/USD)" android:textColor="@color/text_primary"
+                            android:textSize="13sp" android:textStyle="bold"/>
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:text="per troy oz" android:textColor="@color/text_muted" android:textSize="10sp"/>
+                    </LinearLayout>
+                    <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:orientation="vertical" android:gravity="end">
+                        <TextView android:id="@+id/tv_spot_gold_usd_price"
+                            android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:textColor="@color/gold_primary" android:textSize="15sp"
+                            android:textStyle="bold" android:text="$0.00"/>
+                        <TextView android:id="@+id/tv_spot_gold_usd_change"
+                            android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:textColor="@color/price_up" android:textSize="11sp"
+                            android:paddingStart="6dp" android:paddingEnd="6dp"
+                            android:paddingTop="1dp" android:paddingBottom="1dp"
+                            android:background="@drawable/bg_price_up" android:text="▲ 0.00"/>
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- Spot row: Silver USD -->
+                <LinearLayout android:layout_width="match_parent" android:layout_height="56dp"
+                    android:orientation="horizontal" android:gravity="center_vertical"
+                    android:paddingStart="14dp" android:paddingEnd="14dp"
+                    android:background="@drawable/bg_section_card" android:layout_marginBottom="6dp">
+                    <TextView android:layout_width="28dp" android:layout_height="28dp"
+                        android:text="Ag" android:textColor="@color/silver_primary"
+                        android:textSize="12sp" android:textStyle="bold" android:gravity="center"
+                        android:background="@color/border_gold" android:layout_marginEnd="10dp"/>
+                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                        android:layout_weight="1" android:orientation="vertical">
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:text="Silver (XAG/USD)" android:textColor="@color/text_primary"
+                            android:textSize="13sp" android:textStyle="bold"/>
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:text="per troy oz" android:textColor="@color/text_muted" android:textSize="10sp"/>
+                    </LinearLayout>
+                    <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:orientation="vertical" android:gravity="end">
+                        <TextView android:id="@+id/tv_spot_silver_usd_price"
+                            android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:textColor="@color/silver_primary" android:textSize="15sp"
+                            android:textStyle="bold" android:text="$0.00"/>
+                        <TextView android:id="@+id/tv_spot_silver_usd_change"
+                            android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:textColor="@color/price_up" android:textSize="11sp"
+                            android:paddingStart="6dp" android:paddingEnd="6dp"
+                            android:paddingTop="1dp" android:paddingBottom="1dp"
+                            android:background="@drawable/bg_price_up" android:text="▲ 0.00"/>
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- Spot row: USD/INR -->
+                <LinearLayout android:layout_width="match_parent" android:layout_height="56dp"
+                    android:orientation="horizontal" android:gravity="center_vertical"
+                    android:paddingStart="14dp" android:paddingEnd="14dp"
+                    android:background="@drawable/bg_section_card" android:layout_marginBottom="16dp">
+                    <TextView android:layout_width="28dp" android:layout_height="28dp"
+                        android:text="$₹" android:textColor="@color/gold_primary"
+                        android:textSize="11sp" android:textStyle="bold" android:gravity="center"
+                        android:background="@color/border_gold" android:layout_marginEnd="10dp"/>
+                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                        android:layout_weight="1" android:orientation="vertical">
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:text="USD / INR" android:textColor="@color/text_primary"
+                            android:textSize="13sp" android:textStyle="bold"/>
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:text="Forex rate" android:textColor="@color/text_muted" android:textSize="10sp"/>
+                    </LinearLayout>
+                    <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:orientation="vertical" android:gravity="end">
+                        <TextView android:id="@+id/tv_spot_usd_inr_price"
+                            android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:textColor="@color/text_primary" android:textSize="15sp"
+                            android:textStyle="bold" android:text="₹0"/>
+                        <TextView android:id="@+id/tv_spot_usd_inr_change"
+                            android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:textColor="@color/price_down" android:textSize="11sp"
+                            android:paddingStart="6dp" android:paddingEnd="6dp"
+                            android:paddingTop="1dp" android:paddingBottom="1dp"
+                            android:background="@drawable/bg_price_down" android:text="▼ 0"/>
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- ── DOLLAR vs GOLD CHART ────────────────────────────── -->
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="horizontal" android:gravity="center_vertical"
+                    android:layout_marginBottom="8dp">
+                    <View android:layout_width="3dp" android:layout_height="16dp"
+                        android:background="@color/gold_primary" android:layout_marginEnd="8dp"/>
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content"
+                        android:layout_weight="1" android:text="Dollar vs Gold (Inverse)"
+                        android:textColor="@color/text_primary" android:textSize="14sp" android:textStyle="bold"/>
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="↑$ = ↓Gold" android:textColor="@color/text_muted" android:textSize="11sp"/>
+                </LinearLayout>
+
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="vertical" android:background="@drawable/bg_section_card"
+                    android:padding="12dp" android:layout_marginBottom="16dp">
+                    <!-- Dollar index line -->
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:orientation="horizontal" android:gravity="center_vertical"
+                        android:layout_marginBottom="6dp">
+                        <View android:layout_width="12dp" android:layout_height="3dp"
+                            android:background="#1DA1F2" android:layout_marginEnd="6dp"/>
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:text="USD/INR" android:textColor="#1DA1F2" android:textSize="11sp"/>
+                        <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1"/>
+                        <View android:layout_width="12dp" android:layout_height="3dp"
+                            android:background="@color/gold_primary" android:layout_marginEnd="6dp"/>
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:text="Gold (USD)" android:textColor="@color/gold_primary" android:textSize="11sp"/>
+                    </LinearLayout>
+                    <com.github.mikephil.charting.charts.LineChart
+                        android:id="@+id/dollar_gold_chart"
+                        android:layout_width="match_parent" android:layout_height="160dp"/>
+                </LinearLayout>
+
+                <!-- ── INDIAN MARKET PRICES ────────────────────────────── -->
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="horizontal" android:gravity="center_vertical"
+                    android:layout_marginBottom="10dp">
+                    <View android:layout_width="3dp" android:layout_height="16dp"
+                        android:background="@color/gold_primary" android:layout_marginEnd="8dp"/>
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content"
+                        android:layout_weight="1" android:text="Indian Market Prices"
+                        android:textColor="@color/text_primary" android:textSize="14sp" android:textStyle="bold"/>
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="Incl. Duty+GST" android:textColor="@color/text_muted" android:textSize="10sp"/>
+                </LinearLayout>
+
+                <!-- Gold INR per oz -->
+                <LinearLayout android:layout_width="match_parent" android:layout_height="56dp"
+                    android:orientation="horizontal" android:gravity="center_vertical"
+                    android:paddingStart="14dp" android:paddingEnd="14dp"
+                    android:background="@drawable/bg_gold_card" android:layout_marginBottom="6dp">
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content"
+                        android:layout_weight="1" android:text="Gold (INR/oz)"
+                        android:textColor="@color/gold_primary" android:textSize="13sp" android:textStyle="bold"/>
+                    <TextView android:id="@+id/tv_spot_gold_inr_price"
+                        android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:textColor="@color/white" android:textSize="15sp"
+                        android:textStyle="bold" android:layout_marginEnd="8dp" android:text="₹0"/>
+                    <TextView android:id="@+id/tv_spot_gold_inr_change"
+                        android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:textColor="@color/price_up" android:textSize="11sp" android:text="▲ 0"/>
+                </LinearLayout>
+
+                <!-- Silver INR per oz -->
+                <LinearLayout android:layout_width="match_parent" android:layout_height="56dp"
+                    android:orientation="horizontal" android:gravity="center_vertical"
+                    android:paddingStart="14dp" android:paddingEnd="14dp"
+                    android:background="@drawable/bg_section_card" android:layout_marginBottom="16dp">
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content"
+                        android:layout_weight="1" android:text="Silver (INR/oz)"
+                        android:textColor="@color/silver_primary" android:textSize="13sp" android:textStyle="bold"/>
+                    <TextView android:id="@+id/tv_spot_silver_inr_price"
+                        android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:textColor="@color/white" android:textSize="15sp"
+                        android:textStyle="bold" android:layout_marginEnd="8dp" android:text="₹0"/>
+                    <TextView android:id="@+id/tv_spot_silver_inr_change"
+                        android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:textColor="@color/price_up" android:textSize="11sp" android:text="▲ 0"/>
+                </LinearLayout>
+
+                <!-- ── GOLD PRODUCTS ───────────────────────────────────── -->
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="horizontal" android:gravity="center_vertical"
+                    android:layout_marginBottom="10dp">
+                    <View android:layout_width="3dp" android:layout_height="16dp"
+                        android:background="@color/gold_primary" android:layout_marginEnd="8dp"/>
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content"
+                        android:layout_weight="1" android:text="Gold Products (per 10g)"
+                        android:textColor="@color/text_primary" android:textSize="14sp" android:textStyle="bold"/>
+                </LinearLayout>
+                <LinearLayout android:id="@+id/gold_products_table"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="vertical" android:background="@drawable/bg_section_card"
+                    android:layout_marginBottom="16dp">
+                    <include layout="@layout/item_product_row"/>
+                    <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/divider_color"/>
+                    <include layout="@layout/item_product_row"/>
+                    <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/divider_color"/>
+                    <include layout="@layout/item_product_row"/>
+                    <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/divider_color"/>
+                    <include layout="@layout/item_product_row"/>
+                    <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/divider_color"/>
+                    <include layout="@layout/item_product_row"/>
+                    <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/divider_color"/>
+                    <include layout="@layout/item_product_row"/>
+                </LinearLayout>
+
+                <!-- ── SILVER PRODUCTS ─────────────────────────────────── -->
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="horizontal" android:gravity="center_vertical"
+                    android:layout_marginBottom="10dp">
+                    <View android:layout_width="3dp" android:layout_height="16dp"
+                        android:background="@color/silver_primary" android:layout_marginEnd="8dp"/>
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content"
+                        android:layout_weight="1" android:text="Silver Products (per kg)"
+                        android:textColor="@color/text_primary" android:textSize="14sp" android:textStyle="bold"/>
+                </LinearLayout>
+                <LinearLayout android:id="@+id/silver_products_table"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="vertical" android:background="@drawable/bg_section_card"
+                    android:layout_marginBottom="16dp">
+                    <include layout="@layout/item_product_row"/>
+                    <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/divider_color"/>
+                    <include layout="@layout/item_product_row"/>
+                    <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/divider_color"/>
+                    <include layout="@layout/item_product_row"/>
+                </LinearLayout>
+
+                <!-- ── KARAT TABLE ─────────────────────────────────────── -->
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="horizontal" android:gravity="center_vertical"
+                    android:layout_marginBottom="10dp">
+                    <View android:layout_width="3dp" android:layout_height="16dp"
+                        android:background="@color/gold_primary" android:layout_marginEnd="8dp"/>
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="Gold by Karat (per 10g)"
+                        android:textColor="@color/text_primary" android:textSize="14sp" android:textStyle="bold"/>
+                </LinearLayout>
+                <LinearLayout android:id="@+id/karat_table"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="vertical" android:background="@drawable/bg_section_card"
+                    android:layout_marginBottom="16dp">
+                    <include layout="@layout/item_karat_row"/>
+                    <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/divider_color"/>
+                    <include layout="@layout/item_karat_row"/>
+                    <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/divider_color"/>
+                    <include layout="@layout/item_karat_row"/>
+                    <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/divider_color"/>
+                    <include layout="@layout/item_karat_row"/>
+                    <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/divider_color"/>
+                    <include layout="@layout/item_karat_row"/>
+                    <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/divider_color"/>
+                    <include layout="@layout/item_karat_row"/>
+                </LinearLayout>
+
+                <!-- ── GOLD PRICE CHART ────────────────────────────────── -->
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="horizontal" android:gravity="center_vertical"
+                    android:layout_marginBottom="8dp">
+                    <View android:layout_width="3dp" android:layout_height="16dp"
+                        android:background="@color/gold_primary" android:layout_marginEnd="8dp"/>
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="Gold Price Trend"
+                        android:textColor="@color/text_primary" android:textSize="14sp" android:textStyle="bold"/>
+                </LinearLayout>
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="vertical" android:background="@drawable/bg_section_card"
+                    android:padding="12dp" android:layout_marginBottom="16dp">
+                    <com.github.mikephil.charting.charts.LineChart
+                        android:id="@+id/gold_chart"
+                        android:layout_width="match_parent" android:layout_height="180dp"/>
+                </LinearLayout>
+
+                <!-- ── SILVER PRICE CHART ──────────────────────────────── -->
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="horizontal" android:gravity="center_vertical"
+                    android:layout_marginBottom="8dp">
+                    <View android:layout_width="3dp" android:layout_height="16dp"
+                        android:background="@color/silver_primary" android:layout_marginEnd="8dp"/>
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="Silver Price Trend"
+                        android:textColor="@color/text_primary" android:textSize="14sp" android:textStyle="bold"/>
+                </LinearLayout>
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="vertical" android:background="@drawable/bg_section_card"
+                    android:padding="12dp" android:layout_marginBottom="16dp">
+                    <com.github.mikephil.charting.charts.LineChart
+                        android:id="@+id/silver_chart"
+                        android:layout_width="match_parent" android:layout_height="180dp"/>
+                </LinearLayout>
+
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:text="@string/auto_refresh_note"
+                    android:textColor="@color/text_muted" android:textSize="11sp"
+                    android:gravity="center" android:layout_marginBottom="8dp"/>
+
+            </LinearLayout>
+        </ScrollView>
+    </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+</LinearLayout>

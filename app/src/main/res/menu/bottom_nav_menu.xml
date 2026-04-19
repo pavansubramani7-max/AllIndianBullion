@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@+id/nav_home"       android:title="Home"       android:icon="@drawable/ic_home"/>
+    <item android:id="@+id/nav_live_rates" android:title="Live Rates" android:icon="@drawable/ic_trending_up"/>
+    <item android:id="@+id/nav_calculator" android:title="Calculator" android:icon="@drawable/ic_calculate"/>
+    <item android:id="@+id/nav_city_rates" android:title="City Rates" android:icon="@drawable/ic_location_city"/>
+    <item android:id="@+id/nav_dealers"    android:title="Dealers"    android:icon="@drawable/ic_store"/>
+</menu>

@@ -1,0 +1,476 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/background_primary">
+
+    <!-- TOP BAR -->
+    <LinearLayout android:layout_width="match_parent" android:layout_height="58dp"
+        android:orientation="horizontal" android:gravity="center_vertical"
+        android:paddingStart="14dp" android:paddingEnd="14dp"
+        android:background="@color/background_primary">
+        <ImageView android:layout_width="40dp" android:layout_height="40dp"
+            android:src="@drawable/ic_aib_logo" android:layout_marginEnd="10dp"/>
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:orientation="vertical">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="All India Bullion"
+                android:textColor="@color/gold_primary" android:textSize="17sp" android:textStyle="bold"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="Live Gold &amp; Silver Rates"
+                android:textColor="@color/text_muted" android:textSize="10sp"/>
+        </LinearLayout>
+        <LinearLayout android:layout_width="wrap_content" android:layout_height="26dp"
+            android:orientation="horizontal" android:gravity="center_vertical"
+            android:background="@drawable/bg_price_up"
+            android:paddingStart="8dp" android:paddingEnd="8dp">
+            <View android:id="@+id/live_dot" android:layout_width="6dp" android:layout_height="6dp"
+                android:background="@drawable/bg_live_dot" android:layout_marginEnd="5dp"/>
+            <TextView android:id="@+id/tv_clock"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:textColor="@color/price_up" android:textSize="10sp"
+                android:textStyle="bold" android:fontFamily="monospace" android:text="LIVE"/>
+        </LinearLayout>
+    </LinearLayout>
+    <View android:layout_width="match_parent" android:layout_height="1dp"
+        android:background="@color/border_gold_bright"/>
+
+    <!-- Error Banner -->
+    <LinearLayout android:id="@+id/error_banner" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:orientation="horizontal"
+        android:paddingStart="14dp" android:paddingEnd="14dp"
+        android:paddingTop="6dp" android:paddingBottom="6dp"
+        android:background="#1A0F00" android:visibility="gone">
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="⚠ " android:textColor="#FFA500" android:textSize="12sp"/>
+        <TextView android:id="@+id/error_banner_text" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:textColor="#FFA500" android:textSize="12sp"/>
+    </LinearLayout>
+
+    <!-- Shimmer -->
+    <com.facebook.shimmer.ShimmerFrameLayout android:id="@+id/shimmer_layout"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:visibility="gone" android:padding="14dp">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical">
+            <View android:layout_width="match_parent" android:layout_height="90dp"
+                android:layout_marginBottom="8dp" android:background="@color/background_card"/>
+            <View android:layout_width="match_parent" android:layout_height="200dp"
+                android:layout_marginBottom="8dp" android:background="@color/background_card"/>
+            <View android:layout_width="match_parent" android:layout_height="150dp"
+                android:background="@color/background_card"/>
+        </LinearLayout>
+    </com.facebook.shimmer.ShimmerFrameLayout>
+
+    <!-- MAIN SCROLL -->
+    <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+        android:id="@+id/swipe_refresh"
+        android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+
+        <ScrollView android:id="@+id/content_scroll"
+            android:layout_width="match_parent" android:layout_height="match_parent"
+            android:overScrollMode="never" android:fillViewport="true">
+
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="vertical" android:paddingBottom="16dp">
+
+                <!-- LIVE TICKER -->
+                <LinearLayout android:layout_width="match_parent" android:layout_height="36dp"
+                    android:orientation="horizontal" android:gravity="center_vertical"
+                    android:paddingStart="14dp" android:paddingEnd="14dp"
+                    android:background="@color/live_banner_bg">
+                    <View android:layout_width="3dp" android:layout_height="18dp"
+                        android:background="@color/gold_primary" android:layout_marginEnd="8dp"/>
+                    <TextView android:id="@+id/tv_live_banner_time"
+                        android:layout_width="0dp" android:layout_height="wrap_content"
+                        android:layout_weight="1" android:textColor="@color/gold_primary"
+                        android:textSize="11sp" android:fontFamily="monospace" android:text="LIVE UPDATE"/>
+                    <View android:id="@+id/live_dot_banner" android:layout_width="7dp"
+                        android:layout_height="7dp" android:background="@drawable/bg_live_dot"/>
+                </LinearLayout>
+
+                <!-- HERO: Gold + Silver big cards -->
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="horizontal" android:padding="14dp">
+
+                    <LinearLayout android:layout_width="0dp" android:layout_height="110dp"
+                        android:layout_weight="1" android:orientation="vertical"
+                        android:gravity="center" android:layout_marginEnd="8dp"
+                        android:background="@drawable/bg_gold_card">
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:text="🥇  GOLD 24K" android:textColor="@color/gold_primary"
+                            android:textSize="12sp" android:textStyle="bold"/>
+                        <TextView android:id="@+id/tv_hero_gold"
+                            android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:textColor="@color/white" android:textSize="22sp"
+                            android:textStyle="bold" android:layout_marginTop="6dp" android:text="₹--"/>
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:text="per 10 grams" android:textColor="@color/text_muted" android:textSize="10sp"/>
+                        <TextView android:id="@+id/tv_hero_gold_change"
+                            android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:textColor="@color/price_up" android:textSize="11sp"
+                            android:layout_marginTop="4dp" android:text="▲ 0"/>
+                    </LinearLayout>
+
+                    <LinearLayout android:layout_width="0dp" android:layout_height="110dp"
+                        android:layout_weight="1" android:orientation="vertical"
+                        android:gravity="center" android:background="@drawable/bg_section_card">
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:text="🥈  SILVER" android:textColor="@color/silver_primary"
+                            android:textSize="12sp" android:textStyle="bold"/>
+                        <TextView android:id="@+id/tv_hero_silver"
+                            android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:textColor="@color/white" android:textSize="22sp"
+                            android:textStyle="bold" android:layout_marginTop="6dp" android:text="₹--"/>
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:text="per kg" android:textColor="@color/text_muted" android:textSize="10sp"/>
+                        <TextView android:id="@+id/tv_hero_silver_change"
+                            android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:textColor="@color/price_up" android:textSize="11sp"
+                            android:layout_marginTop="4dp" android:text="▲ 0"/>
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- USD/INR + Spot strip -->
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:paddingStart="14dp" android:paddingEnd="14dp"
+                    android:layout_marginBottom="14dp">
+
+                    <LinearLayout android:layout_width="0dp" android:layout_height="44dp"
+                        android:layout_weight="1" android:orientation="horizontal"
+                        android:gravity="center_vertical" android:paddingStart="10dp" android:paddingEnd="10dp"
+                        android:layout_marginEnd="6dp" android:background="@drawable/bg_section_card">
+                        <TextView android:layout_width="0dp" android:layout_height="wrap_content"
+                            android:layout_weight="1" android:text="💱 USD/INR"
+                            android:textColor="@color/text_secondary" android:textSize="11sp"/>
+                        <TextView android:id="@+id/tv_usd_inr"
+                            android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:textColor="@color/gold_primary" android:textSize="13sp"
+                            android:textStyle="bold" android:text="₹84.50"/>
+                    </LinearLayout>
+
+                    <LinearLayout android:layout_width="0dp" android:layout_height="44dp"
+                        android:layout_weight="1" android:orientation="horizontal"
+                        android:gravity="center_vertical" android:paddingStart="10dp" android:paddingEnd="10dp"
+                        android:background="@drawable/bg_section_card">
+                        <TextView android:layout_width="0dp" android:layout_height="wrap_content"
+                            android:layout_weight="1" android:text="📈 XAU/USD"
+                            android:textColor="@color/text_secondary" android:textSize="11sp"/>
+                        <TextView android:id="@+id/tv_xau_usd"
+                            android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:textColor="@color/gold_primary" android:textSize="13sp"
+                            android:textStyle="bold" android:text="$3300"/>
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- SPOT PRODUCTS horizontal scroll -->
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="horizontal" android:gravity="center_vertical"
+                    android:paddingStart="14dp" android:paddingEnd="14dp"
+                    android:layout_marginBottom="8dp">
+                    <View android:layout_width="3dp" android:layout_height="15dp"
+                        android:background="@color/gold_primary" android:layout_marginEnd="8dp"/>
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="Spot Products"
+                        android:textColor="@color/text_primary" android:textSize="14sp" android:textStyle="bold"/>
+                </LinearLayout>
+
+                <HorizontalScrollView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:scrollbars="none" android:paddingStart="14dp" android:paddingEnd="14dp"
+                    android:clipToPadding="false" android:layout_marginBottom="14dp">
+                    <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+                        <include layout="@layout/item_spot_card" android:id="@+id/card_spot_gold_usd"/>
+                        <include layout="@layout/item_spot_card" android:id="@+id/card_spot_silver_usd"/>
+                        <include layout="@layout/item_spot_card" android:id="@+id/card_spot_usd_inr"/>
+                        <include layout="@layout/item_spot_card" android:id="@+id/card_spot_gold_inr"/>
+                        <include layout="@layout/item_spot_card" android:id="@+id/card_spot_silver_inr"/>
+                    </LinearLayout>
+                </HorizontalScrollView>
+
+                <!-- GOLD PRODUCTS TABLE -->
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="horizontal" android:gravity="center_vertical"
+                    android:paddingStart="14dp" android:paddingEnd="14dp"
+                    android:layout_marginBottom="8dp">
+                    <View android:layout_width="3dp" android:layout_height="15dp"
+                        android:background="@color/gold_primary" android:layout_marginEnd="8dp"/>
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content"
+                        android:layout_weight="1" android:text="Gold Products"
+                        android:textColor="@color/text_primary" android:textSize="14sp" android:textStyle="bold"/>
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="per 10g" android:textColor="@color/text_muted" android:textSize="10sp"/>
+                </LinearLayout>
+
+                <LinearLayout android:id="@+id/gold_products_table"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:layout_marginStart="14dp" android:layout_marginEnd="14dp"
+                    android:layout_marginBottom="14dp"
+                    android:background="@drawable/bg_section_card">
+                    <include layout="@layout/item_product_row"/>
+                    <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/divider_color"/>
+                    <include layout="@layout/item_product_row"/>
+                    <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/divider_color"/>
+                    <include layout="@layout/item_product_row"/>
+                    <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/divider_color"/>
+                    <include layout="@layout/item_product_row"/>
+                    <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/divider_color"/>
+                    <include layout="@layout/item_product_row"/>
+                    <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/divider_color"/>
+                    <include layout="@layout/item_product_row"/>
+                </LinearLayout>
+
+                <!-- SILVER PRODUCTS TABLE -->
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="horizontal" android:gravity="center_vertical"
+                    android:paddingStart="14dp" android:paddingEnd="14dp"
+                    android:layout_marginBottom="8dp">
+                    <View android:layout_width="3dp" android:layout_height="15dp"
+                        android:background="@color/silver_primary" android:layout_marginEnd="8dp"/>
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content"
+                        android:layout_weight="1" android:text="Silver Products"
+                        android:textColor="@color/text_primary" android:textSize="14sp" android:textStyle="bold"/>
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="per kg" android:textColor="@color/text_muted" android:textSize="10sp"/>
+                </LinearLayout>
+
+                <LinearLayout android:id="@+id/silver_products_table"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:layout_marginStart="14dp" android:layout_marginEnd="14dp"
+                    android:layout_marginBottom="14dp"
+                    android:background="@drawable/bg_section_card">
+                    <include layout="@layout/item_product_row"/>
+                    <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/divider_color"/>
+                    <include layout="@layout/item_product_row"/>
+                    <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/divider_color"/>
+                    <include layout="@layout/item_product_row"/>
+                </LinearLayout>
+
+                <!-- KARAT TABLE -->
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="horizontal" android:gravity="center_vertical"
+                    android:paddingStart="14dp" android:paddingEnd="14dp"
+                    android:layout_marginBottom="8dp">
+                    <View android:layout_width="3dp" android:layout_height="15dp"
+                        android:background="@color/gold_primary" android:layout_marginEnd="8dp"/>
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="Gold by Karat (per 10g)"
+                        android:textColor="@color/text_primary" android:textSize="14sp" android:textStyle="bold"/>
+                </LinearLayout>
+
+                <LinearLayout android:id="@+id/karat_table"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:layout_marginStart="14dp" android:layout_marginEnd="14dp"
+                    android:layout_marginBottom="6dp"
+                    android:background="@drawable/bg_section_card">
+                    <include layout="@layout/item_karat_row"/>
+                    <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/divider_color"/>
+                    <include layout="@layout/item_karat_row"/>
+                    <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/divider_color"/>
+                    <include layout="@layout/item_karat_row"/>
+                    <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/divider_color"/>
+                    <include layout="@layout/item_karat_row"/>
+                    <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/divider_color"/>
+                    <include layout="@layout/item_karat_row"/>
+                    <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/divider_color"/>
+                    <include layout="@layout/item_karat_row"/>
+                </LinearLayout>
+
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:text="@string/disclaimer" android:textColor="@color/text_muted"
+                    android:textSize="10sp" android:paddingStart="14dp" android:paddingEnd="14dp"
+                    android:layout_marginBottom="14dp"/>
+
+                <!-- COIN RATES -->
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="horizontal" android:gravity="center_vertical"
+                    android:paddingStart="14dp" android:paddingEnd="14dp"
+                    android:layout_marginBottom="8dp" android:layout_marginTop="8dp">
+                    <View android:layout_width="3dp" android:layout_height="15dp"
+                        android:background="@color/gold_primary" android:layout_marginEnd="8dp"/>
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content"
+                        android:layout_weight="1" android:text="Coin Rates"
+                        android:textColor="@color/text_primary" android:textSize="14sp" android:textStyle="bold"/>
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="incl. 2% premium" android:textColor="@color/text_muted" android:textSize="10sp"/>
+                </LinearLayout>
+
+                <LinearLayout android:id="@+id/coin_rates_table"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:layout_marginStart="14dp" android:layout_marginEnd="14dp"
+                    android:layout_marginBottom="14dp"
+                    android:background="@drawable/bg_section_card">
+
+                    <!-- Gold coins header -->
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="36dp"
+                        android:orientation="horizontal" android:gravity="center_vertical"
+                        android:paddingStart="14dp" android:paddingEnd="14dp"
+                        android:background="@color/card_header_bg">
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:text="🥇 Gold Coins" android:textColor="@color/gold_primary"
+                            android:textSize="12sp" android:textStyle="bold"/>
+                    </LinearLayout>
+
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="46dp"
+                        android:orientation="horizontal" android:gravity="center_vertical"
+                        android:paddingStart="14dp" android:paddingEnd="14dp">
+                        <TextView android:layout_width="0dp" android:layout_height="wrap_content"
+                            android:layout_weight="1" android:text="Gold Coin 1g"
+                            android:textColor="@color/text_secondary" android:textSize="13sp"/>
+                        <TextView android:id="@+id/tv_gold_coin_1g"
+                            android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:textColor="@color/gold_primary" android:textSize="14sp"
+                            android:textStyle="bold" android:text="₹--"/>
+                    </LinearLayout>
+                    <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/divider_color"/>
+
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="46dp"
+                        android:orientation="horizontal" android:gravity="center_vertical"
+                        android:paddingStart="14dp" android:paddingEnd="14dp">
+                        <TextView android:layout_width="0dp" android:layout_height="wrap_content"
+                            android:layout_weight="1" android:text="Gold Coin 5g"
+                            android:textColor="@color/text_secondary" android:textSize="13sp"/>
+                        <TextView android:id="@+id/tv_gold_coin_5g"
+                            android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:textColor="@color/gold_primary" android:textSize="14sp"
+                            android:textStyle="bold" android:text="₹--"/>
+                    </LinearLayout>
+                    <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/divider_color"/>
+
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="46dp"
+                        android:orientation="horizontal" android:gravity="center_vertical"
+                        android:paddingStart="14dp" android:paddingEnd="14dp">
+                        <TextView android:layout_width="0dp" android:layout_height="wrap_content"
+                            android:layout_weight="1" android:text="Gold Coin 8g"
+                            android:textColor="@color/text_secondary" android:textSize="13sp"/>
+                        <TextView android:id="@+id/tv_gold_coin_8g"
+                            android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:textColor="@color/gold_primary" android:textSize="14sp"
+                            android:textStyle="bold" android:text="₹--"/>
+                    </LinearLayout>
+                    <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/divider_color"/>
+
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="46dp"
+                        android:orientation="horizontal" android:gravity="center_vertical"
+                        android:paddingStart="14dp" android:paddingEnd="14dp">
+                        <TextView android:layout_width="0dp" android:layout_height="wrap_content"
+                            android:layout_weight="1" android:text="Gold Coin 10g"
+                            android:textColor="@color/text_secondary" android:textSize="13sp"/>
+                        <TextView android:id="@+id/tv_gold_coin_10g"
+                            android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:textColor="@color/gold_primary" android:textSize="14sp"
+                            android:textStyle="bold" android:text="₹--"/>
+                    </LinearLayout>
+
+                    <!-- Silver coins header -->
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="36dp"
+                        android:orientation="horizontal" android:gravity="center_vertical"
+                        android:paddingStart="14dp" android:paddingEnd="14dp"
+                        android:background="@color/card_header_bg">
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:text="🥈 Silver Coins" android:textColor="@color/silver_primary"
+                            android:textSize="12sp" android:textStyle="bold"/>
+                    </LinearLayout>
+
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="46dp"
+                        android:orientation="horizontal" android:gravity="center_vertical"
+                        android:paddingStart="14dp" android:paddingEnd="14dp">
+                        <TextView android:layout_width="0dp" android:layout_height="wrap_content"
+                            android:layout_weight="1" android:text="Silver Coin 10g"
+                            android:textColor="@color/text_secondary" android:textSize="13sp"/>
+                        <TextView android:id="@+id/tv_silver_coin_10g"
+                            android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:textColor="@color/silver_primary" android:textSize="14sp"
+                            android:textStyle="bold" android:text="₹--"/>
+                    </LinearLayout>
+                    <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/divider_color"/>
+
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="46dp"
+                        android:orientation="horizontal" android:gravity="center_vertical"
+                        android:paddingStart="14dp" android:paddingEnd="14dp">
+                        <TextView android:layout_width="0dp" android:layout_height="wrap_content"
+                            android:layout_weight="1" android:text="Silver Coin 100g"
+                            android:textColor="@color/text_secondary" android:textSize="13sp"/>
+                        <TextView android:id="@+id/tv_silver_coin_100g"
+                            android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:textColor="@color/silver_primary" android:textSize="14sp"
+                            android:textStyle="bold" android:text="₹--"/>
+                    </LinearLayout>
+
+                </LinearLayout>
+
+                <!-- WHATSAPP SHARE -->
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_share_whatsapp"
+                    style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                    android:layout_width="match_parent" android:layout_height="46dp"
+                    android:layout_marginStart="14dp" android:layout_marginEnd="14dp"
+                    android:layout_marginBottom="14dp"
+                    android:text="@string/share_whatsapp"
+                    android:textColor="@color/whatsapp_green"
+                    app:strokeColor="@color/whatsapp_green"
+                    app:icon="@drawable/ic_mail"
+                    app:iconTint="@color/whatsapp_green"
+                    app:cornerRadius="10dp"/>
+
+                <!-- QUICK NAV TILES -->
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:paddingStart="14dp" android:paddingEnd="14dp">
+
+                    <LinearLayout android:id="@+id/tile_calculator" android:layout_width="0dp"
+                        android:layout_height="72dp" android:layout_weight="1"
+                        android:orientation="vertical" android:gravity="center"
+                        android:layout_marginEnd="6dp" android:background="@drawable/bg_section_card">
+                        <ImageView android:layout_width="24dp" android:layout_height="24dp"
+                            android:src="@drawable/ic_calculate"/>
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:text="Calculator" android:textColor="@color/text_secondary"
+                            android:textSize="10sp" android:layout_marginTop="4dp"/>
+                    </LinearLayout>
+
+                    <LinearLayout android:id="@+id/tile_city_rates" android:layout_width="0dp"
+                        android:layout_height="72dp" android:layout_weight="1"
+                        android:orientation="vertical" android:gravity="center"
+                        android:layout_marginEnd="6dp" android:background="@drawable/bg_section_card">
+                        <ImageView android:layout_width="24dp" android:layout_height="24dp"
+                            android:src="@drawable/ic_location_city"/>
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:text="City Rates" android:textColor="@color/text_secondary"
+                            android:textSize="10sp" android:layout_marginTop="4dp"/>
+                    </LinearLayout>
+
+                    <LinearLayout android:id="@+id/tile_dealers" android:layout_width="0dp"
+                        android:layout_height="72dp" android:layout_weight="1"
+                        android:orientation="vertical" android:gravity="center"
+                        android:layout_marginEnd="6dp" android:background="@drawable/bg_section_card">
+                        <ImageView android:layout_width="24dp" android:layout_height="24dp"
+                            android:src="@drawable/ic_store"/>
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:text="Dealers" android:textColor="@color/text_secondary"
+                            android:textSize="10sp" android:layout_marginTop="4dp"/>
+                    </LinearLayout>
+
+                    <LinearLayout android:id="@+id/tile_contact" android:layout_width="0dp"
+                        android:layout_height="72dp" android:layout_weight="1"
+                        android:orientation="vertical" android:gravity="center"
+                        android:background="@drawable/bg_section_card">
+                        <ImageView android:layout_width="24dp" android:layout_height="24dp"
+                            android:src="@drawable/ic_mail"/>
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:text="Contact" android:textColor="@color/text_secondary"
+                            android:textSize="10sp" android:layout_marginTop="4dp"/>
+                    </LinearLayout>
+                </LinearLayout>
+
+            </LinearLayout>
+        </ScrollView>
+    </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+</LinearLayout>
