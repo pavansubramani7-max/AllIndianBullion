@@ -83,6 +83,10 @@ public class LiveRatesFragment extends Fragment {
             binding.tvLastUpdated.setText("Updated: " + fmt.format(
                     Calendar.getInstance(TimeZone.getTimeZone("Asia/Kolkata")).getTime()) + " IST");
 
+            // USD/INR - PROMINENT DISPLAY (24/7 LIVE)
+            binding.tvSpotUsdInrPrice.setText("₹" + String.format(Locale.US, "%.2f", price.usdInr));
+            setChange(binding.tvSpotUsdInrChange, price.getUsdInrChange());
+
             // International spot prices
             double actualXauUsd = price.xauUsd;
             double actualXagUsd = price.xagUsd;
@@ -94,9 +98,6 @@ public class LiveRatesFragment extends Fragment {
 
             binding.tvSpotSilverUsdPrice.setText("$" + String.format(Locale.US, "%.3f", actualXagUsd));
             setChange(binding.tvSpotSilverUsdChange, silverChangeUsd);
-
-            binding.tvSpotUsdInrPrice.setText("₹" + String.format(Locale.US, "%.2f", price.usdInr));
-            setChange(binding.tvSpotUsdInrChange, price.getUsdInrChange());
 
             // Indian market prices (INR/oz)
             binding.tvSpotGoldInrPrice.setText(NumberFormatter.formatINR(price.getSpotGoldInr()));

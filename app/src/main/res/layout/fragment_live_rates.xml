@@ -77,8 +77,59 @@
                     <View android:layout_width="3dp" android:layout_height="16dp"
                         android:background="@color/gold_primary" android:layout_marginEnd="8dp"/>
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                        android:text="International Spot Prices"
+                        android:text="Live International Rates (24/7)"
                         android:textColor="@color/text_primary" android:textSize="14sp" android:textStyle="bold"/>
+                    <View android:layout_width="6dp" android:layout_height="6dp"
+                        android:background="@drawable/bg_live_dot" android:layout_marginStart="8dp"/>
+                </LinearLayout>
+
+                <!-- USD/INR - PROMINENT DISPLAY -->
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:background="@drawable/bg_gold_card"
+                    android:padding="16dp"
+                    android:layout_marginBottom="8dp">
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:orientation="horizontal" android:gravity="center_vertical"
+                        android:layout_marginBottom="8dp">
+                        <TextView android:layout_width="32dp" android:layout_height="32dp"
+                            android:text="$₹" android:textColor="@color/gold_primary"
+                            android:textSize="14sp" android:textStyle="bold" android:gravity="center"
+                            android:background="@color/white" android:layout_marginEnd="12dp"/>
+                        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                            android:layout_weight="1" android:orientation="vertical">
+                            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                                android:text="USD / INR" android:textColor="@color/white"
+                                android:textSize="16sp" android:textStyle="bold"/>
+                            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                                android:text="Live Forex Rate" android:textColor="@color/gold_light" android:textSize="11sp"/>
+                        </LinearLayout>
+                        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:orientation="horizontal" android:gravity="center_vertical"
+                            android:background="@drawable/bg_price_up"
+                            android:paddingStart="6dp" android:paddingEnd="6dp"
+                            android:paddingTop="2dp" android:paddingBottom="2dp">
+                            <View android:layout_width="5dp" android:layout_height="5dp"
+                                android:background="@drawable/bg_live_dot" android:layout_marginEnd="4dp"/>
+                            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                                android:text="LIVE" android:textColor="@color/price_up"
+                                android:textSize="9sp" android:textStyle="bold"/>
+                        </LinearLayout>
+                    </LinearLayout>
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:orientation="horizontal" android:gravity="center_vertical">
+                        <TextView android:id="@+id/tv_spot_usd_inr_price"
+                            android:layout_width="0dp" android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:textColor="@color/white" android:textSize="28sp"
+                            android:textStyle="bold" android:text="₹83.00"/>
+                        <TextView android:id="@+id/tv_spot_usd_inr_change"
+                            android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:textColor="@color/price_up" android:textSize="14sp"
+                            android:paddingStart="10dp" android:paddingEnd="10dp"
+                            android:paddingTop="4dp" android:paddingBottom="4dp"
+                            android:background="@drawable/bg_price_up" android:text="▲ 0.00"/>
+                    </LinearLayout>
                 </LinearLayout>
 
                 <!-- Spot row: Gold USD -->
@@ -145,37 +196,7 @@
                     </LinearLayout>
                 </LinearLayout>
 
-                <!-- Spot row: USD/INR -->
-                <LinearLayout android:layout_width="match_parent" android:layout_height="56dp"
-                    android:orientation="horizontal" android:gravity="center_vertical"
-                    android:paddingStart="14dp" android:paddingEnd="14dp"
-                    android:background="@drawable/bg_section_card" android:layout_marginBottom="16dp">
-                    <TextView android:layout_width="28dp" android:layout_height="28dp"
-                        android:text="$₹" android:textColor="@color/gold_primary"
-                        android:textSize="11sp" android:textStyle="bold" android:gravity="center"
-                        android:background="@color/border_gold" android:layout_marginEnd="10dp"/>
-                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
-                        android:layout_weight="1" android:orientation="vertical">
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                            android:text="USD / INR" android:textColor="@color/text_primary"
-                            android:textSize="13sp" android:textStyle="bold"/>
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                            android:text="Forex rate" android:textColor="@color/text_muted" android:textSize="10sp"/>
-                    </LinearLayout>
-                    <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content"
-                        android:orientation="vertical" android:gravity="end">
-                        <TextView android:id="@+id/tv_spot_usd_inr_price"
-                            android:layout_width="wrap_content" android:layout_height="wrap_content"
-                            android:textColor="@color/text_primary" android:textSize="15sp"
-                            android:textStyle="bold" android:text="₹0"/>
-                        <TextView android:id="@+id/tv_spot_usd_inr_change"
-                            android:layout_width="wrap_content" android:layout_height="wrap_content"
-                            android:textColor="@color/price_down" android:textSize="11sp"
-                            android:paddingStart="6dp" android:paddingEnd="6dp"
-                            android:paddingTop="1dp" android:paddingBottom="1dp"
-                            android:background="@drawable/bg_price_down" android:text="▼ 0"/>
-                    </LinearLayout>
-                </LinearLayout>
+                <!-- Spot row: USD/INR - REMOVED (Now shown prominently above) -->
 
                 <!-- ── DOLLAR vs GOLD CHART ────────────────────────────── -->
                 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"

@@ -386,6 +386,12 @@ public class MetalPriceRepository {
     }
 
     private void cachePrice(MetalPrice price) {
+        // Calculate USD/INR change from previous cached price
+        MetalPrice cached = getCachedPrice();
+        if (cached != null) {
+            price.chgUsdInr = price.usdInr - cached.usdInr;
+        }
+        
         prefs.edit()
                 .putString(AppConstants.PREF_CACHED_PRICE, gson.toJson(price))
                 .putLong(AppConstants.PREF_LAST_FETCH_TIME, System.currentTimeMillis())
