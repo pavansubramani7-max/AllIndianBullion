@@ -77,26 +77,45 @@ public class LiveRatesFragment extends Fragment {
     private void updateUI(MetalPrice price) {
         if (price == null || binding == null) return;
         try {
-            // Last updated time
-            SimpleDateFormat fmt = new SimpleDateFormat("dd MMM hh:mm:ss a", Locale.US);
+            // Last updated time with seconds
+            SimpleDateFormat fmt = new SimpleDateFormat("hh:mm:ss a", Locale.US);
             fmt.setTimeZone(TimeZone.getTimeZone("Asia/Kolkata"));
-            binding.tvLastUpdated.setText("Updated: " + fmt.format(
+            binding.tvLastUpdated.setText("Live: " + fmt.format(
                     Calendar.getInstance(TimeZone.getTimeZone("Asia/Kolkata")).getTime()) + " IST");
 
-            // USD/INR - PROMINENT DISPLAY (24/7 LIVE)
-            binding.tvSpotUsdInrPrice.setText("₹" + String.format(Locale.US, "%.2f", price.usdInr));
+            // USD/INR - PROMINENT DISPLAY (24/7 LIVE) with animation
+            String newUsdInr = String.format(Locale.US, "%.2f", price.usdInr);
+            String oldUsdInr = binding.tvSpotUsdInrPrice.getText().toString().replace("₹", "");
+            
+            binding.tvSpotUsdInrPrice.setText("₹" + newUsdInr);
+            
+            // Animate if value changed
+            if (!newUsdInr.equals(oldUsdInr)) {
+                animateValueChange(binding.tvSpotUsdInrPrice);
+            }
+            
             setChange(binding.tvSpotUsdInrChange, price.getUsdInrChange());
 
-            // International spot prices
+            // International spot prices with animation
             double actualXauUsd = price.xauUsd;
             double actualXagUsd = price.xagUsd;
             double goldChangeUsd   = price.getGoldChangeUsd();
             double silverChangeUsd = price.getSilverChangeUsd();
 
-            binding.tvSpotGoldUsdPrice.setText("$" + String.format(Locale.US, "%.2f", actualXauUsd));
+            String newGoldUsd = String.format(Locale.US, "%.2f", actualXauUsd);
+            String oldGoldUsd = binding.tvSpotGoldUsdPrice.getText().toString().replace("$", "");
+            binding.tvSpotGoldUsdPrice.setText("$" + newGoldUsd);
+            if (!newGoldUsd.equals(oldGoldUsd)) {
+                animateValueChange(binding.tvSpotGoldUsdPrice);
+            }
             setChange(binding.tvSpotGoldUsdChange, goldChangeUsd);
 
-            binding.tvSpotSilverUsdPrice.setText("$" + String.format(Locale.US, "%.3f", actualXagUsd));
+            String newSilverUsd = String.format(Locale.US, "%.3f", actualXagUsd);
+            String oldSilverUsd = binding.tvSpotSilverUsdPrice.getText().toString().replace("$", "");
+            binding.tvSpotSilverUsdPrice.setText("$" + newSilverUsd);
+            if (!newSilverUsd.equals(oldSilverUsd)) {
+                animateValueChange(binding.tvSpotSilverUsdPrice);
+            }
             setChange(binding.tvSpotSilverUsdChange, silverChangeUsd);
 
             // Indian market prices (INR/oz)
@@ -300,6 +319,32 @@ public class LiveRatesFragment extends Fragment {
         tv.setText((up ? "▲ " : "▼ ") + String.format(Locale.US, "%.2f", Math.abs(change)));
         tv.setTextColor(up ? 0xFF00C853 : 0xFFFF1744);
         tv.setBackgroundResource(up ? R.drawable.bg_price_up : R.drawable.bg_price_down);
+    }
+
+    // Animate value change like stock market ticker
+    private void animateValueChange(TextView textView) {
+        if (textView == null) return;
+        
+        // Pulse animation
+        textView.animate()
+                .scaleX(1.15f)
+                .scaleY(1.15f)
+                .setDuration(150)
+                .withEndAction(() -> {
+                    textView.animate()
+                            .scaleX(1.0f)
+                            .scaleY(1.0f)
+                            .setDuration(150)
+                            .start();
+                })
+                .start();
+        
+        // Flash effect
+        textView.setAlpha(0.5f);
+        textView.animate()
+                .alpha(1.0f)
+                .setDuration(300)
+                .start();
     }
 
     @Override

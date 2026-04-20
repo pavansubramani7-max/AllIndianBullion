@@ -17,8 +17,8 @@ public class AppConstants {
     public static final String EXCHANGE_RATE_URL  = "https://open.er-api.com/v6/latest/USD";
     public static final String GOLD_PRICE_ORG_URL = "https://data-asg.goldprice.org/dbXRates/USD";
 
-    // Refresh every 5 seconds (good balance for live updates without hitting rate limits)
-    public static final int REFRESH_INTERVAL_MS = 5_000;
+    // Refresh every 3 seconds for stock-market-like live updates
+    public static final int REFRESH_INTERVAL_MS = 3_000;
 
     // SharedPrefs cache key
     public static final String PREF_CACHED_PRICE = "cached_metal_price";

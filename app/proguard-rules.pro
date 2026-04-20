@@ -4,3 +4,7 @@
 -keepattributes *Annotation*
 -dontwarn okhttp3.**
 -dontwarn retrofit2.**
+
+# Suppress Google Play Services warnings
+-dontwarn com.google.android.gms.**
+-dontnote com.google.android.gms.**
