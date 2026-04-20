@@ -50,29 +50,52 @@ public class MetalPriceRepository {
     public void fetchLivePrices(PriceCallback callback) {
         new Thread(() -> {
             try {
+                Log.d(TAG, "Starting price fetch...");
+                
                 // Step 1: Get USD/INR
                 double usdInr = fetchUsdInr();
-                if (usdInr <= 0) usdInr = getLastKnownUsdInr();
+                boolean usdInrLive = (usdInr > 0);
+                Log.d(TAG, "USD/INR: " + usdInr + (usdInrLive ? " (LIVE)" : " (CACHED)"));
+                if (usdInr <= 0) {
+                    usdInr = getLastKnownUsdInr();
+                    Log.d(TAG, "Using cached USD/INR: " + usdInr);
+                }
 
                 // Step 2: Try multiple free sources in priority order
                 MetalPrice price = null;
                 
                 // Priority 1: goldprice.org (most reliable, free, no key)
+                Log.d(TAG, "Trying goldprice.org...");
                 price = fetchFromGoldPriceOrg(usdInr);
+                if (price != null) {
+                    Log.d(TAG, "SUCCESS: goldprice.org");
+                }
                 
                 // Priority 2: metals.live (free, no key)
                 if (price == null) {
+                    Log.d(TAG, "Trying metals.live...");
                     price = fetchFromMetalsLive(usdInr);
+                    if (price != null) {
+                        Log.d(TAG, "SUCCESS: metals.live");
+                    }
                 }
                 
                 // Priority 3: metals.dev (free, no key)
                 if (price == null) {
+                    Log.d(TAG, "Trying metals.dev...");
                     price = fetchFromMetalsDev(usdInr);
+                    if (price != null) {
+                        Log.d(TAG, "SUCCESS: metals.dev");
+                    }
                 }
                 
                 // Priority 4: goldapi.io (free tier 100/month)
                 if (price == null) {
+                    Log.d(TAG, "Trying goldapi.io...");
                     price = fetchFromGoldApi(usdInr);
+                    if (price != null) {
+                        Log.d(TAG, "SUCCESS: goldapi.io");
+                    }
                 }
 
                 if (price != null) {
@@ -86,13 +109,14 @@ public class MetalPriceRepository {
                     cachePrice(price);
                     callback.onSuccess(price);
                 } else {
+                    Log.e(TAG, "ALL APIs FAILED - Using cached/mock data");
                     MetalPrice cached = getCachedPrice();
                     callback.onError(
                             cached != null ? cached : MetalPrice.getMock(),
                             "Using cached data");
                 }
             } catch (Exception e) {
-                Log.e(TAG, "fetchLivePrices: " + e.getMessage());
+                Log.e(TAG, "fetchLivePrices ERROR: " + e.getMessage(), e);
                 MetalPrice cached = getCachedPrice();
                 callback.onError(
                         cached != null ? cached : MetalPrice.getMock(),
@@ -221,26 +245,129 @@ public class MetalPriceRepository {
         }
     }
 
-    // ── USD/INR from open.er-api.com ──────────────────────────────────────
+    // ── USD/INR from multiple sources ────────────────────────────────────
     private double fetchUsdInr() {
+        double usdInr = 0;
+        
+        // Try Source 1: exchangerate-api.com (free, unlimited)
         try {
-            String json = get("https://open.er-api.com/v6/latest/USD");
-            if (json == null) return 0;
-            JsonObject root = JsonParser.parseString(json).getAsJsonObject();
-            if (!root.has("rates")) return 0;
-            double inr = root.getAsJsonObject("rates").get("INR").getAsDouble();
-            if (inr > 70 && inr < 130) {
-                prefs.edit().putFloat("last_usd_inr", (float) inr).apply();
-                return inr;
+            Log.d(TAG, "Trying exchangerate-api.com for USD/INR...");
+            String json = get("https://api.exchangerate-api.com/v4/latest/USD");
+            if (json != null) {
+                JsonObject root = JsonParser.parseString(json).getAsJsonObject();
+                if (root.has("rates")) {
+                    JsonObject rates = root.getAsJsonObject("rates");
+                    if (rates.has("INR")) {
+                        usdInr = rates.get("INR").getAsDouble();
+                        if (usdInr > 70 && usdInr < 130) {
+                            Log.d(TAG, "SUCCESS: exchangerate-api.com - USD/INR: " + usdInr);
+                            prefs.edit().putFloat("last_usd_inr", (float) usdInr).apply();
+                            return usdInr;
+                        }
+                    }
+                }
             }
         } catch (Exception e) {
-            Log.e(TAG, "forex: " + e.getMessage());
+            Log.e(TAG, "exchangerate-api.com failed: " + e.getMessage());
         }
+        
+        // Try Source 2: open.er-api.com (free, unlimited)
+        try {
+            Log.d(TAG, "Trying open.er-api.com for USD/INR...");
+            String json = get("https://open.er-api.com/v6/latest/USD");
+            if (json != null) {
+                JsonObject root = JsonParser.parseString(json).getAsJsonObject();
+                if (root.has("rates")) {
+                    JsonObject rates = root.getAsJsonObject("rates");
+                    if (rates.has("INR")) {
+                        usdInr = rates.get("INR").getAsDouble();
+                        if (usdInr > 70 && usdInr < 130) {
+                            Log.d(TAG, "SUCCESS: open.er-api.com - USD/INR: " + usdInr);
+                            prefs.edit().putFloat("last_usd_inr", (float) usdInr).apply();
+                            return usdInr;
+                        }
+                    }
+                }
+            }
+        } catch (Exception e) {
+            Log.e(TAG, "open.er-api.com failed: " + e.getMessage());
+        }
+        
+        // Try Source 3: frankfurter.app (free, unlimited, European Central Bank)
+        try {
+            Log.d(TAG, "Trying frankfurter.app for USD/INR...");
+            String json = get("https://api.frankfurter.app/latest?from=USD&to=INR");
+            if (json != null) {
+                JsonObject root = JsonParser.parseString(json).getAsJsonObject();
+                if (root.has("rates")) {
+                    JsonObject rates = root.getAsJsonObject("rates");
+                    if (rates.has("INR")) {
+                        usdInr = rates.get("INR").getAsDouble();
+                        if (usdInr > 70 && usdInr < 130) {
+                            Log.d(TAG, "SUCCESS: frankfurter.app - USD/INR: " + usdInr);
+                            prefs.edit().putFloat("last_usd_inr", (float) usdInr).apply();
+                            return usdInr;
+                        }
+                    }
+                }
+            }
+        } catch (Exception e) {
+            Log.e(TAG, "frankfurter.app failed: " + e.getMessage());
+        }
+        
+        // Try Source 4: fixer.io alternative - currencyapi.com (free tier)
+        try {
+            Log.d(TAG, "Trying api.currencyapi.com for USD/INR...");
+            String json = get("https://api.currencyapi.com/v3/latest?apikey=&base_currency=USD&currencies=INR");
+            if (json != null) {
+                JsonObject root = JsonParser.parseString(json).getAsJsonObject();
+                if (root.has("data")) {
+                    JsonObject data = root.getAsJsonObject("data");
+                    if (data.has("INR")) {
+                        JsonObject inrObj = data.getAsJsonObject("INR");
+                        if (inrObj.has("value")) {
+                            usdInr = inrObj.get("value").getAsDouble();
+                            if (usdInr > 70 && usdInr < 130) {
+                                Log.d(TAG, "SUCCESS: currencyapi.com - USD/INR: " + usdInr);
+                                prefs.edit().putFloat("last_usd_inr", (float) usdInr).apply();
+                                return usdInr;
+                            }
+                        }
+                    }
+                }
+            }
+        } catch (Exception e) {
+            Log.e(TAG, "currencyapi.com failed: " + e.getMessage());
+        }
+        
+        // Try Source 5: exchangeratesapi.io (free tier)
+        try {
+            Log.d(TAG, "Trying exchangeratesapi.io for USD/INR...");
+            String json = get("https://api.exchangeratesapi.io/latest?base=USD&symbols=INR");
+            if (json != null) {
+                JsonObject root = JsonParser.parseString(json).getAsJsonObject();
+                if (root.has("rates")) {
+                    JsonObject rates = root.getAsJsonObject("rates");
+                    if (rates.has("INR")) {
+                        usdInr = rates.get("INR").getAsDouble();
+                        if (usdInr > 70 && usdInr < 130) {
+                            Log.d(TAG, "SUCCESS: exchangeratesapi.io - USD/INR: " + usdInr);
+                            prefs.edit().putFloat("last_usd_inr", (float) usdInr).apply();
+                            return usdInr;
+                        }
+                    }
+                }
+            }
+        } catch (Exception e) {
+            Log.e(TAG, "exchangeratesapi.io failed: " + e.getMessage());
+        }
+        
+        Log.e(TAG, "ALL USD/INR APIs FAILED - Using cached rate");
         return 0;
     }
 
     private double getLastKnownUsdInr() {
-        return prefs.getFloat("last_usd_inr", 92.92f);
+        return prefs.getFloat("last_usd_inr", 83.0f);
     }
 
     private String get(String url) {

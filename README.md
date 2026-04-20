@@ -121,11 +121,36 @@ A professional real-time gold and silver price tracking application for the Indi
    - ✅ FREE tier: 100 requests/month
    - Sign up: https://www.goldapi.io
 
-### Exchange Rate API
-- **Open.er-api.com**: Free USD/INR exchange rates
-- URL: `https://open.er-api.com/v6/latest/USD`
-- ✅ No API key required
-- ✅ Unlimited requests
+### Exchange Rate APIs (USD/INR)
+
+1. **ExchangeRate-API.com** ⭐ (Primary)
+   - URL: `https://api.exchangerate-api.com/v4/latest/USD`
+   - ✅ 100% FREE
+   - ✅ Unlimited requests
+   - ✅ Real-time forex rates
+   - ✅ No authentication needed
+
+2. **Open.er-api.com** (Backup #1)
+   - URL: `https://open.er-api.com/v6/latest/USD`
+   - ✅ 100% FREE
+   - ✅ Unlimited requests
+   - ✅ No API key required
+
+3. **Frankfurter.app** (Backup #2)
+   - URL: `https://api.frankfurter.app/latest?from=USD&to=INR`
+   - ✅ 100% FREE
+   - ✅ European Central Bank data
+   - ✅ Highly reliable
+
+4. **CurrencyAPI.com** (Backup #3)
+   - URL: `https://api.currencyapi.com/v3/latest`
+   - ✅ FREE tier available
+   - ✅ Good uptime
+
+5. **ExchangeRatesAPI.io** (Backup #4)
+   - URL: `https://api.exchangeratesapi.io/latest`
+   - ✅ FREE tier available
+   - ✅ Additional fallback
 
 ## 📐 Price Calculation Formula
 
