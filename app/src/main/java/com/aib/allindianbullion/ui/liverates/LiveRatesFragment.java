@@ -93,6 +93,8 @@ public class LiveRatesFragment extends Fragment {
             String oldUsdInr = binding.tvSpotUsdInrPrice.getText().toString().replace("₹", "");
             
             binding.tvSpotUsdInrPrice.setText("₹" + newUsdInr);
+            binding.tvUsdInrHigh.setText(String.format(Locale.US, "%.4f", price.usdInrHigh));
+            binding.tvUsdInrLow.setText(String.format(Locale.US, "%.4f", price.usdInrLow));
             
             // Add to history and update sparkline
             addToHistory(usdInrHistory, (float) price.usdInr);

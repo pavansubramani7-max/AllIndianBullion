@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:background="#1A1A1A"
+    android:padding="8dp"
+    android:gravity="center_vertical">
+
+    <!-- USD/INR -->
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:gravity="center">
+        <TextView
+            android:id="@+id/tv_ticker_usd_inr"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="$₹ 93.0315"
+            android:textColor="@color/gold_primary"
+            android:textSize="11sp"
+            android:textStyle="bold"/>
+        <com.github.mikephil.charting.charts.LineChart
+            android:id="@+id/ticker_usd_inr_sparkline"
+            android:layout_width="50dp"
+            android:layout_height="20dp"
+            android:layout_marginTop="2dp"/>
+    </LinearLayout>
+
+    <View
+        android:layout_width="1dp"
+        android:layout_height="match_parent"
+        android:background="#333333"
+        android:layout_marginStart="4dp"
+        android:layout_marginEnd="4dp"/>
+
+    <!-- Gold -->
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:gravity="center">
+        <TextView
+            android:id="@+id/tv_ticker_gold_usd"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Au $2650"
+            android:textColor="@color/gold_primary"
+            android:textSize="11sp"
+            android:textStyle="bold"/>
+        <com.github.mikephil.charting.charts.LineChart
+            android:id="@+id/ticker_gold_sparkline"
+            android:layout_width="50dp"
+            android:layout_height="20dp"
+            android:layout_marginTop="2dp"/>
+    </LinearLayout>
+
+    <View
+        android:layout_width="1dp"
+        android:layout_height="match_parent"
+        android:background="#333333"
+        android:layout_marginStart="4dp"
+        android:layout_marginEnd="4dp"/>
+
+    <!-- Silver -->
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:gravity="center">
+        <TextView
+            android:id="@+id/tv_ticker_silver_usd"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Ag $30.25"
+            android:textColor="@color/silver_primary"
+            android:textSize="11sp"
+            android:textStyle="bold"/>
+        <com.github.mikephil.charting.charts.LineChart
+            android:id="@+id/ticker_silver_sparkline"
+            android:layout_width="50dp"
+            android:layout_height="20dp"
+            android:layout_marginTop="2dp"/>
+    </LinearLayout>
+
+</LinearLayout>

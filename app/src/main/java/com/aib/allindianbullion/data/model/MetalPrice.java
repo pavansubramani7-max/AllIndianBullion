@@ -23,15 +23,23 @@ import com.aib.allindianbullion.utils.AppConstants;
  */
 public class MetalPrice {
 
-    public double xauUsd;       // Gold USD/oz from API   e.g. 4786.3
-    public double xagUsd;       // Silver USD/oz from API e.g. 79.67
-    public double usdInr;       // USD/INR from forex API e.g. 92.92
+    public double xauUsd;       // Gold USD/oz from API   e.g. 2650.0
+    public double xagUsd;       // Silver USD/oz from API e.g. 30.0
+    public double usdInr;       // USD/INR from forex API e.g. 93.0315
     public long   timestamp;
 
     // Real change values from API (chgXau, chgXag)
-    public double chgXauUsd;    // Gold change in USD     e.g. -72.3
-    public double chgXagUsd;    // Silver change in USD   e.g. -1.80
-    public double chgUsdInr;    // USD/INR change         e.g. +0.05
+    public double chgXauUsd;    // Gold change in USD     e.g. -15.5
+    public double chgXagUsd;    // Silver change in USD   e.g. -0.35
+    public double chgUsdInr;    // USD/INR change         e.g. +0.02
+
+    // Day's High/Low tracking
+    public double usdInrHigh;   // Today's high USD/INR
+    public double usdInrLow;    // Today's low USD/INR
+    public double goldUsdHigh;  // Today's high Gold USD
+    public double goldUsdLow;   // Today's low Gold USD
+    public double silverUsdHigh;// Today's high Silver USD
+    public double silverUsdLow; // Today's low Silver USD
 
     // Current verified factors (December 2024)
     private static final double GOLD_FACTOR   = 1.0604;  // Includes 6% duty + 3% GST
@@ -46,6 +54,14 @@ public class MetalPrice {
         this.chgXauUsd = 0;
         this.chgXagUsd = 0;
         this.chgUsdInr = 0;
+        
+        // Initialize high/low with current values
+        this.usdInrHigh = usdInr;
+        this.usdInrLow = usdInr;
+        this.goldUsdHigh = xauUsd;
+        this.goldUsdLow = xauUsd;
+        this.silverUsdHigh = xagUsd;
+        this.silverUsdLow = xagUsd;
     }
 
     // ── International spot ────────────────────────────────────────────────

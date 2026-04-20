@@ -390,6 +390,14 @@ public class MetalPriceRepository {
         MetalPrice cached = getCachedPrice();
         if (cached != null) {
             price.chgUsdInr = price.usdInr - cached.usdInr;
+            
+            // Update high/low for the day
+            price.usdInrHigh = Math.max(price.usdInr, cached.usdInrHigh);
+            price.usdInrLow = Math.min(price.usdInr, cached.usdInrLow);
+            price.goldUsdHigh = Math.max(price.xauUsd, cached.goldUsdHigh);
+            price.goldUsdLow = Math.min(price.xauUsd, cached.goldUsdLow);
+            price.silverUsdHigh = Math.max(price.xagUsd, cached.silverUsdHigh);
+            price.silverUsdLow = Math.min(price.xagUsd, cached.silverUsdLow);
         }
         
         prefs.edit()

@@ -131,6 +131,21 @@
                                 android:paddingTop="3dp" android:paddingBottom="3dp"
                                 android:layout_marginTop="4dp"
                                 android:background="@drawable/bg_price_up" android:text="▲ 0.00"/>
+                            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content"
+                                android:orientation="horizontal" android:layout_marginTop="6dp">
+                                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                                    android:text="H: " android:textColor="@color/gold_light" android:textSize="11sp"/>
+                                <TextView android:id="@+id/tv_usd_inr_high"
+                                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                                    android:text="93.05" android:textColor="@color/price_up" android:textSize="11sp"
+                                    android:textStyle="bold" android:layout_marginEnd="12dp"/>
+                                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                                    android:text="L: " android:textColor="@color/gold_light" android:textSize="11sp"/>
+                                <TextView android:id="@+id/tv_usd_inr_low"
+                                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                                    android:text="92.98" android:textColor="@color/price_down" android:textSize="11sp"
+                                    android:textStyle="bold"/>
+                            </LinearLayout>
                         </LinearLayout>
                         <com.github.mikephil.charting.charts.LineChart
                             android:id="@+id/usd_inr_sparkline"
