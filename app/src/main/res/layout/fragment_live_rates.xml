@@ -118,22 +118,28 @@
                     </LinearLayout>
                     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
                         android:orientation="horizontal" android:gravity="center_vertical">
-                        <TextView android:id="@+id/tv_spot_usd_inr_price"
-                            android:layout_width="0dp" android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:textColor="@color/white" android:textSize="28sp"
-                            android:textStyle="bold" android:text="₹83.00"/>
-                        <TextView android:id="@+id/tv_spot_usd_inr_change"
-                            android:layout_width="wrap_content" android:layout_height="wrap_content"
-                            android:textColor="@color/price_up" android:textSize="14sp"
-                            android:paddingStart="10dp" android:paddingEnd="10dp"
-                            android:paddingTop="4dp" android:paddingBottom="4dp"
-                            android:background="@drawable/bg_price_up" android:text="▲ 0.00"/>
+                        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                            android:layout_weight="1" android:orientation="vertical">
+                            <TextView android:id="@+id/tv_spot_usd_inr_price"
+                                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                                android:textColor="@color/white" android:textSize="32sp"
+                                android:textStyle="bold" android:text="₹93.0315"/>
+                            <TextView android:id="@+id/tv_spot_usd_inr_change"
+                                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                                android:textColor="@color/price_up" android:textSize="13sp"
+                                android:paddingStart="8dp" android:paddingEnd="8dp"
+                                android:paddingTop="3dp" android:paddingBottom="3dp"
+                                android:layout_marginTop="4dp"
+                                android:background="@drawable/bg_price_up" android:text="▲ 0.00"/>
+                        </LinearLayout>
+                        <com.github.mikephil.charting.charts.LineChart
+                            android:id="@+id/usd_inr_sparkline"
+                            android:layout_width="120dp" android:layout_height="60dp"/>
                     </LinearLayout>
                 </LinearLayout>
 
                 <!-- Spot row: Gold USD -->
-                <LinearLayout android:layout_width="match_parent" android:layout_height="56dp"
+                <LinearLayout android:layout_width="match_parent" android:layout_height="70dp"
                     android:orientation="horizontal" android:gravity="center_vertical"
                     android:paddingStart="14dp" android:paddingEnd="14dp"
                     android:background="@drawable/bg_section_card" android:layout_marginBottom="6dp">
@@ -148,13 +154,17 @@
                             android:textSize="13sp" android:textStyle="bold"/>
                         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
                             android:text="per troy oz" android:textColor="@color/text_muted" android:textSize="10sp"/>
+                        <TextView android:id="@+id/tv_spot_gold_usd_price"
+                            android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:textColor="@color/gold_primary" android:textSize="16sp"
+                            android:textStyle="bold" android:text="$0.00" android:layout_marginTop="2dp"/>
                     </LinearLayout>
                     <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content"
                         android:orientation="vertical" android:gravity="end">
-                        <TextView android:id="@+id/tv_spot_gold_usd_price"
-                            android:layout_width="wrap_content" android:layout_height="wrap_content"
-                            android:textColor="@color/gold_primary" android:textSize="15sp"
-                            android:textStyle="bold" android:text="$0.00"/>
+                        <com.github.mikephil.charting.charts.LineChart
+                            android:id="@+id/gold_usd_sparkline"
+                            android:layout_width="80dp" android:layout_height="40dp"
+                            android:layout_marginBottom="4dp"/>
                         <TextView android:id="@+id/tv_spot_gold_usd_change"
                             android:layout_width="wrap_content" android:layout_height="wrap_content"
                             android:textColor="@color/price_up" android:textSize="11sp"
@@ -165,7 +175,7 @@
                 </LinearLayout>
 
                 <!-- Spot row: Silver USD -->
-                <LinearLayout android:layout_width="match_parent" android:layout_height="56dp"
+                <LinearLayout android:layout_width="match_parent" android:layout_height="70dp"
                     android:orientation="horizontal" android:gravity="center_vertical"
                     android:paddingStart="14dp" android:paddingEnd="14dp"
                     android:background="@drawable/bg_section_card" android:layout_marginBottom="6dp">
@@ -180,13 +190,17 @@
                             android:textSize="13sp" android:textStyle="bold"/>
                         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
                             android:text="per troy oz" android:textColor="@color/text_muted" android:textSize="10sp"/>
+                        <TextView android:id="@+id/tv_spot_silver_usd_price"
+                            android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:textColor="@color/silver_primary" android:textSize="16sp"
+                            android:textStyle="bold" android:text="$0.00" android:layout_marginTop="2dp"/>
                     </LinearLayout>
                     <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content"
                         android:orientation="vertical" android:gravity="end">
-                        <TextView android:id="@+id/tv_spot_silver_usd_price"
-                            android:layout_width="wrap_content" android:layout_height="wrap_content"
-                            android:textColor="@color/silver_primary" android:textSize="15sp"
-                            android:textStyle="bold" android:text="$0.00"/>
+                        <com.github.mikephil.charting.charts.LineChart
+                            android:id="@+id/silver_usd_sparkline"
+                            android:layout_width="80dp" android:layout_height="40dp"
+                            android:layout_marginBottom="4dp"/>
                         <TextView android:id="@+id/tv_spot_silver_usd_change"
                             android:layout_width="wrap_content" android:layout_height="wrap_content"
                             android:textColor="@color/price_up" android:textSize="11sp"

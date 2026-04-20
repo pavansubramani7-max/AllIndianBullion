@@ -35,6 +35,11 @@ public class LiveRatesFragment extends Fragment {
     private FragmentLiveRatesBinding binding;
     private MetalPriceViewModel viewModel;
 
+    private List<Float> usdInrHistory = new ArrayList<>();
+    private List<Float> goldUsdHistory = new ArrayList<>();
+    private List<Float> silverUsdHistory = new ArrayList<>();
+    private static final int MAX_HISTORY = 20;
+
     private static final String[] GOLD_LABELS   = {"RETAIL 995","RTGS 995","995 WITH GST","RETAIL 999","RTGS 999","999 WITH GST"};
     private static final String[] SILVER_LABELS = {"RETAIL 999","RTGS 999","999 WITH GST"};
     private static final String[] KARATS        = {"24K","23K","22K","20K","18K","14K"};
@@ -83,11 +88,15 @@ public class LiveRatesFragment extends Fragment {
             binding.tvLastUpdated.setText("Live: " + fmt.format(
                     Calendar.getInstance(TimeZone.getTimeZone("Asia/Kolkata")).getTime()) + " IST");
 
-            // USD/INR - PROMINENT DISPLAY (24/7 LIVE) with animation
-            String newUsdInr = String.format(Locale.US, "%.2f", price.usdInr);
+            // USD/INR - PROMINENT DISPLAY (24/7 LIVE) with 4 decimal places
+            String newUsdInr = String.format(Locale.US, "%.4f", price.usdInr);
             String oldUsdInr = binding.tvSpotUsdInrPrice.getText().toString().replace("₹", "");
             
             binding.tvSpotUsdInrPrice.setText("₹" + newUsdInr);
+            
+            // Add to history and update sparkline
+            addToHistory(usdInrHistory, (float) price.usdInr);
+            updateSparkline(binding.usdInrSparkline, usdInrHistory, price.getUsdInrChange() >= 0);
             
             // Animate if value changed
             if (!newUsdInr.equals(oldUsdInr)) {
@@ -105,6 +114,11 @@ public class LiveRatesFragment extends Fragment {
             String newGoldUsd = String.format(Locale.US, "%.2f", actualXauUsd);
             String oldGoldUsd = binding.tvSpotGoldUsdPrice.getText().toString().replace("$", "");
             binding.tvSpotGoldUsdPrice.setText("$" + newGoldUsd);
+            
+            // Add to history and update sparkline
+            addToHistory(goldUsdHistory, (float) actualXauUsd);
+            updateSparkline(binding.goldUsdSparkline, goldUsdHistory, goldChangeUsd >= 0);
+            
             if (!newGoldUsd.equals(oldGoldUsd)) {
                 animateValueChange(binding.tvSpotGoldUsdPrice);
             }
@@ -113,6 +127,11 @@ public class LiveRatesFragment extends Fragment {
             String newSilverUsd = String.format(Locale.US, "%.3f", actualXagUsd);
             String oldSilverUsd = binding.tvSpotSilverUsdPrice.getText().toString().replace("$", "");
             binding.tvSpotSilverUsdPrice.setText("$" + newSilverUsd);
+            
+            // Add to history and update sparkline
+            addToHistory(silverUsdHistory, (float) actualXagUsd);
+            updateSparkline(binding.silverUsdSparkline, silverUsdHistory, silverChangeUsd >= 0);
+            
             if (!newSilverUsd.equals(oldSilverUsd)) {
                 animateValueChange(binding.tvSpotSilverUsdPrice);
             }
@@ -345,6 +364,58 @@ public class LiveRatesFragment extends Fragment {
                 .alpha(1.0f)
                 .setDuration(300)
                 .start();
+    }
+
+    // Add value to history list
+    private void addToHistory(List<Float> history, float value) {
+        history.add(value);
+        if (history.size() > MAX_HISTORY) {
+            history.remove(0);
+        }
+    }
+
+    // Update sparkline chart (mini graph)
+    private void updateSparkline(LineChart chart, List<Float> history, boolean isUp) {
+        if (chart == null || history.isEmpty()) return;
+        
+        try {
+            List<Entry> entries = new ArrayList<>();
+            for (int i = 0; i < history.size(); i++) {
+                entries.add(new Entry(i, history.get(i)));
+            }
+
+            LineDataSet dataSet = new LineDataSet(entries, "");
+            
+            // Color based on trend: green for up, red for down
+            int color = isUp ? 0xFF00C853 : 0xFFFF1744;
+            dataSet.setColor(color);
+            dataSet.setLineWidth(2f);
+            dataSet.setDrawCircles(false);
+            dataSet.setDrawValues(false);
+            dataSet.setDrawFilled(true);
+            dataSet.setFillColor(color);
+            dataSet.setFillAlpha(50);
+            dataSet.setMode(LineDataSet.Mode.CUBIC_BEZIER);
+
+            LineData lineData = new LineData(dataSet);
+            chart.setData(lineData);
+            
+            // Style sparkline
+            chart.getDescription().setEnabled(false);
+            chart.getLegend().setEnabled(false);
+            chart.getXAxis().setEnabled(false);
+            chart.getAxisLeft().setEnabled(false);
+            chart.getAxisRight().setEnabled(false);
+            chart.setTouchEnabled(false);
+            chart.setScaleEnabled(false);
+            chart.setDrawGridBackground(false);
+            chart.setDrawBorders(false);
+            chart.setViewPortOffsets(0, 0, 0, 0);
+            
+            chart.invalidate();
+        } catch (Exception e) {
+            android.util.Log.e("LiveRates", "sparkline: " + e.getMessage());
+        }
     }
 
     @Override

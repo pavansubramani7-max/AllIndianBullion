@@ -367,7 +367,7 @@ public class MetalPriceRepository {
     }
 
     private double getLastKnownUsdInr() {
-        return prefs.getFloat("last_usd_inr", 83.0f);
+        return prefs.getFloat("last_usd_inr", 93.0315f);
     }
 
     private String get(String url) {
