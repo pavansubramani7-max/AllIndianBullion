@@ -6,7 +6,7 @@
 
 ## Overview
 
-All India Bullion is a feature-rich Android application that delivers real-time precious metal prices, Indian market rates, city-wise rates across 25 states, a multi-function bullion calculator, an AI-powered chatbot, dealer locator, price alerts, and a home-screen widget — all with a premium dark gold UI.
+All India Bullion is a feature-rich Android application that delivers real-time precious metal prices, Indian market rates, city-wise rates across 25 states, a multi-function bullion calculator, an AI-powered chatbot, price alerts, and a home-screen widget — all with a premium dark gold UI.
 
 - **Package:** `com.aib.allindianbullion`
 - **Version:** 2.0 (versionCode 2)
@@ -38,10 +38,10 @@ All India Bullion is a feature-rich Android application that delivers real-time 
 - IBJA Gold Products table: RETAIL 995, RTGS 995, 995+GST, RETAIL 999, RTGS 999, 999+GST
 - IBJA Silver Products table: RETAIL 999, RTGS 999, 999+GST
 - Karat price table: 24K, 23K, 22K, 20K, 18K, 14K (per 10g)
-- Gold & Silver coin rates (1g, 5g, 8g, 10g coins)
+- Gold & Silver coin rates (1g, 5g, 8g, 10g gold coins; 10g, 100g silver coins)
 - Live IST clock with countdown to next refresh
 - WhatsApp share button for today's rates
-- Quick navigation tiles to Calculator, City Rates, Dealers, Contact
+- Quick navigation tiles: Calculator, City Rates, Contact
 
 ### Calculator (4 tabs)
 1. **Unit Converter** — gram, 10g, kg, tola, ounce × Gold 24K/22K/18K/Silver; shows value + 3% GST
@@ -66,17 +66,10 @@ All rates auto-populate from live prices; user can override and reset.
 - Handles: greetings, gold/silver prices, forex, MCX, karat/purity, GST/TCS/TDS, city rates, investment advice, IBJA info, platinum/palladium, crypto, calculator hints
 - Chat history with typing indicator; clear chat button
 
-### Dealers Map
-- Google Maps integration with dark map style
-- 8 sample dealers across major Indian bullion markets (Zaveri Bazaar, Chandni Chowk, Manek Chowk, T. Nagar, Bowbazar, Johari Bazaar, S.V. Road, Sultan Bazaar)
-- Yellow markers with dealer name and address
-- Toggle between Map view and List view (defaults to list — safe without Maps API key)
-- Dealer cards showing name, address, phone, area, city, rating, open/closed status, services
-
 ### Contact & Enquiry
 - Full-screen dialog with contact details (phone, email, website, WhatsApp, Instagram, Twitter)
 - Enquiry form: Name, Phone, Email, City, Enquiry Type (Gold Purchase / Silver Purchase / Gold Loan / Jewellery Valuation / Hallmarking Query / Other), Message
-- Client-side validation (Validators utility)
+- Client-side validation
 - Firebase Firestore submission (stub — ready for google-services.json)
 
 ### Price Alerts
@@ -103,7 +96,7 @@ All rates auto-populate from live prices; user can override and reset.
 | metals.live | XAU, XAG backup |
 | CoinGecko | BTC, ETH backup |
 | open.er-api.com → fawaz CDN | USD/INR forex backup chain |
-| Ambica Aspot (aspot.in) | Live Indian buy/sell spreads, MCX futures, IBJA rates |
+| Ambica Aspot (ambicaaspot.com) | Live Indian buy/sell spreads, MCX futures, IBJA rates |
 | IBJA (ibja.co) | Gold 999/995 per 10g, Silver per kg |
 | GoodReturns | Gold/Silver fallback scrape |
 
@@ -122,15 +115,15 @@ app/
 ├── data/
 │   ├── model/
 │   │   ├── MetalPrice.java          # Core price model + all calculations
-│   │   ├── Dealer.java              # Dealer model + sample data
 │   │   └── Enquiry.java             # Contact enquiry model
 │   ├── network/
 │   │   ├── IndianPriceService.java  # Ambica → MCX Yahoo → IBJA → GoodReturns → Derived
 │   │   ├── AmbicaAspotService.java  # Ambica Aspot live scraper
 │   │   ├── FirebaseService.java     # Firestore stub
-│   │   ├── ExchangeRateApi.java     # Retrofit interface
-│   │   ├── MetalsApiService.java    # Retrofit interface
-│   │   ├── RetrofitClient.java      # OkHttp singleton
+│   │   ├── AIBFirebaseMessagingService.java
+│   │   ├── ExchangeRateApi.java
+│   │   ├── MetalsApiService.java
+│   │   ├── RetrofitClient.java
 │   │   └── ...                      # Response models
 │   └── repository/
 │       ├── MetalPriceRepository.java  # 19-parallel fetch, caching, fallback chain
@@ -143,23 +136,38 @@ app/
 │   ├── calculator/CalculatorFragment.java
 │   ├── cityrates/CityRatesFragment.java + CityRatesAdapter.java
 │   ├── chat/AiChatFragment.java + AIBullionBot.java + ChatAdapter.java + ChatMessage.java
-│   ├── dealers/DealersFragment.java + DealersAdapter.java
 │   ├── contact/ContactFragment.java
 │   └── alerts/PriceAlertsFragment.java
 │
 ├── services/
 │   ├── PriceAlertService.java       # Notification alerts for gold/silver/forex
-│   └── PriceHistoryService.java     # Price history tracking
+│   └── PriceHistoryService.java     # Price history tracking (1 year, daily/weekly/monthly)
 │
 ├── widget/
 │   └── LiveRatesWidget.java         # Home screen AppWidget
 │
 └── utils/
     ├── AppConstants.java            # Intervals, karat multipliers, 25 Indian states
-    ├── NumberFormatter.java         # ₹ formatting, change formatting
+    ├── NumberFormatter.java         # ₹ formatting, compact, change formatting
     ├── PriceCalculator.java         # Unit conversion, spread profit, TCS/TDS
     └── Validators.java              # Form validation
 ```
+
+---
+
+## Navigation
+
+Bottom navigation bar (4 tabs) + floating AI Chat button:
+
+| Tab | Fragment | Icon |
+|---|---|---|
+| Home | HomeFragment | ic_home |
+| Rates | LiveRatesFragment | ic_trending_up |
+| Calc | CalculatorFragment | ic_calculate |
+| Cities | CityRatesFragment | ic_location_city |
+| *(FAB)* | AiChatFragment (dialog) | ic_ai_chat |
+
+Contact opens as a dialog from the Home quick-nav tile or AI Chat.
 
 ---
 
@@ -191,7 +199,7 @@ All prices follow **Budget 2024** Indian duty structure:
 
 ### Clone & Open
 ```bash
-git clone https://github.com/<your-username>/AllIndianBullion.git
+git clone https://github.com/pavansubramani7-max/AllIndianBullion.git
 cd AllIndianBullion
 ```
 Open in Android Studio → File → Open → select the `AllIndianBullion` folder.
@@ -205,16 +213,7 @@ Get a free key at https://aistudio.google.com/app/apikey, then add to `local.pro
 gemini.api.key=YOUR_GEMINI_API_KEY_HERE
 ```
 
-**2. Google Maps (optional — app defaults to list view)**
-
-Get a key from https://console.cloud.google.com, then update `AndroidManifest.xml`:
-```xml
-<meta-data
-    android:name="com.google.android.geo.API_KEY"
-    android:value="YOUR_GOOGLE_MAPS_API_KEY"/>
-```
-
-**3. Firebase (optional — for contact form)**
+**2. Firebase (optional — for contact form)**
 
 Add your `google-services.json` to `app/` and uncomment Firebase dependencies in `app/build.gradle`.
 
@@ -234,7 +233,7 @@ Add your `google-services.json` to `app/` and uncomment Firebase dependencies in
 | AndroidX AppCompat | 1.6.1 | Base activity/fragment support |
 | Material Design 3 | 1.11.0 | UI components, bottom nav, FAB, chips |
 | ConstraintLayout | 2.1.4 | Layouts |
-| RecyclerView | 1.3.2 | Lists (dealers, city rates, chat) |
+| RecyclerView | 1.3.2 | Lists (city rates, chat) |
 | SwipeRefreshLayout | 1.1.0 | Pull-to-refresh |
 | Lifecycle ViewModel/LiveData | 2.6.2 | MVVM architecture |
 | Retrofit 2 | 2.9.0 | HTTP client (interfaces) |
@@ -244,7 +243,6 @@ Add your `google-services.json` to `app/` and uncomment Firebase dependencies in
 | Facebook Shimmer | 0.5.0 | Loading skeleton animations |
 | Lottie | 6.3.0 | Splash/loading animations |
 | Glide | 4.16.0 | Image loading |
-| Google Play Services Maps | 18.2.0 | Dealer map |
 | MultiDex | 2.0.1 | DEX limit support |
 
 ---
@@ -260,7 +258,7 @@ Add your `google-services.json` to `app/` and uncomment Firebase dependencies in
 
 ---
 
-## Key Constants (AppConstants.java)
+## Key Constants
 
 | Constant | Value | Description |
 |---|---|---|
@@ -272,16 +270,6 @@ Add your `google-services.json` to `app/` and uncomment Firebase dependencies in
 
 ---
 
-## Screenshots
-
-> *(Add screenshots to `/screenshots` folder and link here)*
-
-| Home | Live Rates | Calculator | City Rates | AI Chat |
-|---|---|---|---|---|
-| ![Home](screenshots/home.png) | ![Rates](screenshots/rates.png) | ![Calc](screenshots/calc.png) | ![Cities](screenshots/cities.png) | ![Chat](screenshots/chat.png) |
-
----
-
 ## Roadmap
 
 - [ ] Firebase Firestore integration for contact enquiries
@@ -289,7 +277,6 @@ Add your `google-services.json` to `app/` and uncomment Firebase dependencies in
 - [ ] Historical price charts (7d, 30d, 1y)
 - [ ] Portfolio tracker (buy price vs current price)
 - [ ] SGB (Sovereign Gold Bond) tracker
-- [ ] Dark/Light theme toggle
 - [ ] Play Store release
 
 ---

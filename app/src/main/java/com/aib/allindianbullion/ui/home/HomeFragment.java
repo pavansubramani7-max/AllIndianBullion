@@ -251,7 +251,6 @@ public class HomeFragment extends Fragment {
         try {
             binding.tileCalculator.setOnClickListener(v -> ((MainActivity) requireActivity()).navigateTo(2));
             binding.tileCityRates.setOnClickListener(v -> ((MainActivity) requireActivity()).navigateTo(3));
-            binding.tileDealers.setOnClickListener(v -> ((MainActivity) requireActivity()).navigateTo(3));
             binding.tileContact.setOnClickListener(v -> {
                 try {
                     new com.aib.allindianbullion.ui.contact.ContactFragment()
