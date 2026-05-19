@@ -1,32 +1,53 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout
+<androidx.coordinatorlayout.widget.CoordinatorLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
     android:background="@color/background_primary">
 
+    <!-- Fragment container -->
     <FrameLayout
         android:id="@+id/fragment_container"
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"/>
+        android:layout_height="match_parent"
+        android:paddingBottom="62dp"/>
 
+    <!-- Gold gradient nav divider -->
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"
-        android:background="@color/border_gold_bright"/>
+        android:background="@drawable/bg_nav_divider"
+        android:layout_gravity="bottom"
+        android:layout_marginBottom="62dp"/>
 
+    <!-- Bottom Navigation (5 items max) -->
     <com.google.android.material.bottomnavigation.BottomNavigationView
         android:id="@+id/bottom_nav"
         android:layout_width="match_parent"
-        android:layout_height="60dp"
+        android:layout_height="62dp"
+        android:layout_gravity="bottom"
         android:background="@color/nav_background"
         app:itemIconTint="@drawable/nav_item_color"
         app:itemTextColor="@drawable/nav_item_color"
-        app:itemIconSize="24dp"
+        app:itemIconSize="22dp"
         app:labelVisibilityMode="labeled"
+        app:itemRippleColor="#1AD4AF37"
         app:menu="@menu/bottom_nav_menu"/>
 
-</LinearLayout>
+    <!-- AI Chat FAB -->
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/fab_ai_chat"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|end"
+        android:layout_marginEnd="16dp"
+        android:layout_marginBottom="74dp"
+        android:src="@drawable/ic_ai_chat"
+        android:contentDescription="AI Chat"
+        app:backgroundTint="@color/gold_primary"
+        app:tint="@color/black"
+        app:elevation="8dp"
+        app:fabSize="normal"/>
+
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

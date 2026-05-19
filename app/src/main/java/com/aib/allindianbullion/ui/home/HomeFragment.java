@@ -31,21 +31,18 @@ public class HomeFragment extends Fragment {
     private final Handler clockHandler = new Handler(Looper.getMainLooper());
     private final Handler blinkHandler = new Handler(Looper.getMainLooper());
     private boolean blinkState = true;
-    private final SimpleDateFormat timeFmt =
-            new SimpleDateFormat("HH:mm:ss", Locale.US);
+    private final SimpleDateFormat timeFmt = new SimpleDateFormat("HH:mm:ss", Locale.US);
 
-    private static final String[] KARATS   =
-            {"24K","23K","22K","20K","18K","14K"};
-    private static final String[] PURITIES =
-            {"100% Pure","95.8%","91.6%","83.3%","75.0%","58.3%"};
-    private static final String[] GOLD_LABELS =
-            {"RETAIL 995","RTGS 995","995+GST","RETAIL 999","RTGS 999","999+GST"};
-    private static final String[] SILVER_LABELS =
-            {"RETAIL 999","RTGS 999","999+GST"};
+    // Track previous values for flash animation
+    private double prevGold = 0, prevSilver = 0;
+
+    private static final String[] KARATS   = {"24K","23K","22K","20K","18K","14K"};
+    private static final String[] PURITIES = {"100% Pure","95.8%","91.6%","83.3%","75.0%","58.3%"};
+    private static final String[] GOLD_LABELS   = {"RETAIL 995","RTGS 995","995+GST","RETAIL 999","RTGS 999","999+GST"};
+    private static final String[] SILVER_LABELS = {"RETAIL 999","RTGS 999","999+GST"};
 
     @Override
-    public View onCreateView(@NonNull LayoutInflater inflater,
-                             ViewGroup container, Bundle savedInstanceState) {
+    public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         try {
             binding = FragmentHomeBinding.inflate(inflater, container, false);
             return binding.getRoot();
@@ -61,14 +58,18 @@ public class HomeFragment extends Fragment {
         try {
             timeFmt.setTimeZone(TimeZone.getTimeZone("Asia/Kolkata"));
             viewModel = ViewModelHolder.getInstance(requireContext());
-
             viewModel.priceLiveData.observe(getViewLifecycleOwner(), this::updateUI);
             viewModel.errorLiveData.observe(getViewLifecycleOwner(), err -> {
                 if (binding == null) return;
                 binding.errorBanner.setVisibility(err != null ? View.VISIBLE : View.GONE);
                 if (err != null) binding.errorBannerText.setText(err);
             });
-
+            viewModel.countdownLiveData.observe(getViewLifecycleOwner(), secs -> {
+                if (binding == null) return;
+                try { binding.tvClock.setText(timeFmt.format(
+                        Calendar.getInstance(TimeZone.getTimeZone("Asia/Kolkata")).getTime())
+                        + " IST  ↻" + secs + "s"); } catch (Exception ignored) {}
+            });
             startClock();
             startBlink();
             setupQuickNav();
@@ -107,7 +108,7 @@ public class HomeFragment extends Fragment {
                     binding.liveDotBanner.setAlpha(blinkState ? 1f : 0f);
                     blinkState = !blinkState;
                 } catch (Exception ignored) {}
-                blinkHandler.postDelayed(this, 800);
+                blinkHandler.postDelayed(this, 600);
             }
         });
     }
@@ -115,51 +116,57 @@ public class HomeFragment extends Fragment {
     private void updateUI(MetalPrice p) {
         if (p == null || binding == null) return;
         try {
-            // ── Hero cards ────────────────────────────────────────────────
-            binding.tvHeroGold.setText(NumberFormatter.formatINR(p.getGoldRetail999()));
-            binding.tvHeroSilver.setText(NumberFormatter.formatINR(p.getSilverRetail999()));
-            setChangeText(binding.tvHeroGoldChange,   p.getGoldChangeInr());
-            setChangeText(binding.tvHeroSilverChange, p.getSilverChangeInr());
+            // Use GST-inclusive prices for hero display (what customer pays)
+            double heroGold   = p.getIbjaGold999WithGst();
+            double heroSilver = p.getIbjaSilverWithGst();
+            double goldChg    = p.mcxGoldChange   != 0 ? p.mcxGoldChange   : p.getGoldChangeInr();
+            double silvChg    = p.mcxSilverChange != 0 ? p.mcxSilverChange : p.getSilverChangeInr();
 
-            // ── Forex strip ───────────────────────────────────────────────
-            binding.tvUsdInr.setText("₹" + String.format(Locale.US, "%.2f", p.usdInr));
+            // Flash on change
+            if (prevGold != 0 && heroGold != prevGold)
+                flashText(binding.tvHeroGold, heroGold > prevGold);
+            if (prevSilver != 0 && heroSilver != prevSilver)
+                flashText(binding.tvHeroSilver, heroSilver > prevSilver);
+
+            binding.tvHeroGold.setText(NumberFormatter.formatINR(heroGold));
+            binding.tvHeroSilver.setText(NumberFormatter.formatINR(heroSilver));
+            setChangeText(binding.tvHeroGoldChange,   goldChg);
+            setChangeText(binding.tvHeroSilverChange, silvChg);
+
+            prevGold   = heroGold;
+            prevSilver = heroSilver;
+
+            // Forex strip
+            binding.tvUsdInr.setText("₹" + String.format(Locale.US, "%.4f", p.usdInr));
             binding.tvXauUsd.setText("$" + String.format(Locale.US, "%.2f", p.xauUsd));
 
-            // ── Spot cards ────────────────────────────────────────────────
+            // Spot cards
             setSpotCard(binding.cardSpotGoldUsd.getRoot(),
-                    "GLD $", "$" + String.format(Locale.US, "%.2f", p.xauUsd),
-                    p.getGoldChangeUsd());
+                    "GLD $", "$" + String.format(Locale.US, "%.2f", p.xauUsd), p.getGoldChangeUsd());
             setSpotCard(binding.cardSpotSilverUsd.getRoot(),
-                    "SLR $", "$" + String.format(Locale.US, "%.3f", p.xagUsd),
-                    p.getSilverChangeUsd());
+                    "SLR $", "$" + String.format(Locale.US, "%.3f", p.xagUsd), p.getSilverChangeUsd());
             setSpotCard(binding.cardSpotUsdInr.getRoot(),
-                    "₹ vs $", "₹" + String.format(Locale.US, "%.2f", p.usdInr),
-                    p.getUsdInrChange());
+                    "₹ vs $", "₹" + String.format(Locale.US, "%.4f", p.usdInr), p.getUsdInrChange());
             setSpotCard(binding.cardSpotGoldInr.getRoot(),
-                    "GLD ₹/oz", NumberFormatter.formatINR(p.getSpotGoldInr()),
-                    p.getGoldChangeUsd() * p.usdInr);
+                    "GLD ₹/oz", NumberFormatter.formatINR(p.getSpotGoldInr()), p.getGoldChangeUsd() * p.usdInr);
             setSpotCard(binding.cardSpotSilverInr.getRoot(),
-                    "SLR ₹/oz", NumberFormatter.formatINR(p.getSpotSilverInr()),
-                    p.getSilverChangeUsd() * p.usdInr);
+                    "SLR ₹/oz", NumberFormatter.formatINR(p.getSpotSilverInr()), p.getSilverChangeUsd() * p.usdInr);
 
-            // ── Gold products ─────────────────────────────────────────────
-            double[] gp = {
-                p.getGoldRetail995(), p.getGoldRtgs995(), p.getGoldRetail995WithGst(),
-                p.getGoldRetail999(), p.getGoldRtgs999(), p.getGoldRetail999WithGst()
-            };
-            double gc = p.getGoldChangeInr();
-            double[] gChanges = {gc*0.995, gc*0.995, gc*0.995*1.03, gc, gc, gc*1.03};
-            fillTable(binding.goldProductsTable, GOLD_LABELS, "GOLD", gp, gChanges);
+            // Gold products (GST-inclusive retail prices)
+            double g999    = p.getIbjaGold999WithGst();
+            double g995    = p.getIbjaGold995WithGst();
+            double[] gp = {g995, g995+15, g995, g999, g999+15, g999};
+            double[] gc = {goldChg*0.995, goldChg*0.995, goldChg*0.995,
+                           goldChg, goldChg, goldChg};
+            fillTable(binding.goldProductsTable, GOLD_LABELS, "GOLD", gp, gc);
 
-            // ── Silver products ───────────────────────────────────────────
-            double[] sp = {
-                p.getSilverRetail999(), p.getSilverRtgs999(), p.getSilverWithGst()
-            };
-            double sc = p.getSilverChangeInr();
-            double[] sChanges = {sc, sc, sc*1.03};
-            fillTable(binding.silverProductsTable, SILVER_LABELS, "SILVER", sp, sChanges);
+            // Silver products (GST-inclusive)
+            double s999 = p.getIbjaSilverWithGst();
+            double[] sp = {s999, s999+110, s999};
+            double[] sc = {silvChg, silvChg, silvChg};
+            fillTable(binding.silverProductsTable, SILVER_LABELS, "SILVER", sp, sc);
 
-            // ── Karat table ───────────────────────────────────────────────
+            // Karat table
             int ki = 0;
             for (int i = 0; i < binding.karatTable.getChildCount() && ki < KARATS.length; i++) {
                 View row = binding.karatTable.getChildAt(i);
@@ -173,7 +180,7 @@ public class HomeFragment extends Fragment {
                 ki++;
             }
 
-            // ── Coin rates ────────────────────────────────────────────────
+            // Coin rates
             binding.tvGoldCoin1g.setText(NumberFormatter.formatINR(p.getGoldCoin1g()));
             binding.tvGoldCoin5g.setText(NumberFormatter.formatINR(p.getGoldCoin5g()));
             binding.tvGoldCoin8g.setText(NumberFormatter.formatINR(p.getGoldCoin8g()));
@@ -184,6 +191,16 @@ public class HomeFragment extends Fragment {
         } catch (Exception e) {
             android.util.Log.e("HomeFragment", "updateUI: " + e.getMessage());
         }
+    }
+
+    private void flashText(TextView tv, boolean isUp) {
+        if (tv == null) return;
+        tv.setTextColor(isUp ? 0xFF00C853 : 0xFFFF1744);
+        tv.animate().scaleX(1.05f).scaleY(1.05f).setDuration(100)
+                .withEndAction(() -> {
+                    tv.animate().scaleX(1f).scaleY(1f).setDuration(100).start();
+                    tv.setTextColor(0xFFFFFFFF);
+                }).start();
     }
 
     private void setSpotCard(View card, String label, String price, double change) {
@@ -215,8 +232,7 @@ public class HomeFragment extends Fragment {
             tvP.setText(NumberFormatter.formatINR(prices[idx]));
             if (tvC != null) {
                 boolean up = changes[idx] >= 0;
-                tvC.setText((up ? "▲ " : "▼ ") +
-                        NumberFormatter.formatINRNoSymbol(Math.abs(changes[idx])));
+                tvC.setText((up ? "▲ " : "▼ ") + NumberFormatter.formatINRNoSymbol(Math.abs(changes[idx])));
                 tvC.setTextColor(up ? 0xFF00C853 : 0xFFFF1744);
                 tvC.setBackgroundResource(up ? R.drawable.bg_price_up : R.drawable.bg_price_down);
             }
@@ -233,12 +249,9 @@ public class HomeFragment extends Fragment {
 
     private void setupQuickNav() {
         try {
-            binding.tileCalculator.setOnClickListener(
-                    v -> ((MainActivity) requireActivity()).navigateTo(2));
-            binding.tileCityRates.setOnClickListener(
-                    v -> ((MainActivity) requireActivity()).navigateTo(3));
-            binding.tileDealers.setOnClickListener(
-                    v -> ((MainActivity) requireActivity()).navigateTo(4));
+            binding.tileCalculator.setOnClickListener(v -> ((MainActivity) requireActivity()).navigateTo(2));
+            binding.tileCityRates.setOnClickListener(v -> ((MainActivity) requireActivity()).navigateTo(3));
+            binding.tileDealers.setOnClickListener(v -> ((MainActivity) requireActivity()).navigateTo(3));
             binding.tileContact.setOnClickListener(v -> {
                 try {
                     new com.aib.allindianbullion.ui.contact.ContactFragment()
@@ -254,10 +267,10 @@ public class HomeFragment extends Fragment {
                 MetalPrice p = viewModel.priceLiveData.getValue();
                 if (p == null) return;
                 String text = "All India Bullion - Live Rates\n"
-                        + "Gold 24K (10g): " + NumberFormatter.formatINR(p.getGoldRetail999()) + "\n"
-                        + "Silver (1kg): "   + NumberFormatter.formatINR(p.getSilverRetail999()) + "\n"
-                        + "USD/INR: ₹"       + String.format(Locale.US, "%.2f", p.usdInr) + "\n"
-                        + "https://allindiabullion.com";
+                        + "Gold 24K (10g): " + NumberFormatter.formatINR(p.getIbjaGold999()) + "\n"
+                        + "Silver (1kg): "   + NumberFormatter.formatINR(p.getIbjaSilver())  + "\n"
+                        + "USD/INR: ₹"       + String.format(Locale.US, "%.4f", p.usdInr)   + "\n"
+                        + "Source: IBJA/MCX Live\nhttps://allindiabullion.com";
                 try {
                     Intent i = new Intent(Intent.ACTION_SEND);
                     i.setType("text/plain");

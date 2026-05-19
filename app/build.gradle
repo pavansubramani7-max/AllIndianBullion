@@ -2,6 +2,11 @@ plugins {
     id 'com.android.application'
 }
 
+// Read key from local.properties safely
+def localProps = new Properties()
+def localPropsFile = rootProject.file('local.properties')
+if (localPropsFile.exists()) localProps.load(localPropsFile.newDataInputStream())
+
 android {
     namespace 'com.aib.allindianbullion'
     compileSdk 34
@@ -10,9 +15,10 @@ android {
         applicationId "com.aib.allindianbullion"
         minSdk 24
         targetSdk 34
-        versionCode 1
-        versionName "1.0"
+        versionCode 2
+        versionName "2.0"
         multiDexEnabled true
+        buildConfigField "String", "GEMINI_API_KEY", "\"${localProps.getProperty('gemini.api.key', '')}\""
     }
 
     buildTypes {
@@ -24,6 +30,7 @@ android {
 
     buildFeatures {
         viewBinding true
+        buildConfig true
     }
 
     compileOptions {
@@ -33,8 +40,8 @@ android {
 }
 
 dependencies {
+    // AndroidX core
     implementation 'androidx.appcompat:appcompat:1.6.1'
-    implementation 'com.google.android.material:material:1.11.0'
     implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
     implementation 'androidx.recyclerview:recyclerview:1.3.2'
     implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.1.0'
@@ -44,12 +51,31 @@ dependencies {
     implementation 'androidx.lifecycle:lifecycle-viewmodel:2.6.2'
     implementation 'androidx.lifecycle:lifecycle-livedata:2.6.2'
     implementation 'androidx.lifecycle:lifecycle-runtime:2.6.2'
+
+    // Material Design 3
+    implementation 'com.google.android.material:material:1.11.0'
+
+    // Maps
     implementation 'com.google.android.gms:play-services-maps:18.2.0'
+
+    // Networking
     implementation 'com.squareup.retrofit2:retrofit:2.9.0'
     implementation 'com.squareup.retrofit2:converter-gson:2.9.0'
-    implementation 'com.squareup.okhttp3:okhttp:4.11.0'
-    implementation 'com.squareup.okhttp3:logging-interceptor:4.11.0'
+    implementation 'com.squareup.okhttp3:okhttp:4.12.0'
+    implementation 'com.squareup.okhttp3:logging-interceptor:4.12.0'
+
+    // Charts
     implementation 'com.github.PhilJay:MPAndroidChart:v3.1.0'
+
+    // Shimmer loading
     implementation 'com.facebook.shimmer:shimmer:0.5.0'
+
+    // JSON
     implementation 'com.google.code.gson:gson:2.10.1'
+
+    // Lottie animations
+    implementation 'com.airbnb.android:lottie:6.3.0'
+
+    // Glide (for images)
+    implementation 'com.github.bumptech.glide:glide:4.16.0'
 }

@@ -7,28 +7,21 @@ import java.util.Map;
 
 public class AppConstants {
 
-    // ── Free 24/7 APIs ─────────────────────────────────────────────────
-    // GoldAPI.io — sign up FREE at https://www.goldapi.io
-    // Free tier: 100 requests/month (enough for testing)
-    // Replace with your key after signing up
-    public static final String GOLD_API_KEY = "YOUR_GOLDAPI_KEY";
-
-    public static final String FRANKFURTER_URL    = "https://api.frankfurter.app";
     public static final String EXCHANGE_RATE_URL  = "https://open.er-api.com/v6/latest/USD";
     public static final String GOLD_PRICE_ORG_URL = "https://data-asg.goldprice.org/dbXRates/USD";
 
-    // Refresh every 1 second for real-time stock-market updates
-    public static final int REFRESH_INTERVAL_MS = 1_000;
+    // ── Refresh intervals ─────────────────────────────────────────────────
+    public static final int REFRESH_INTERVAL_MS        = 1_000;   // 1s  — UI tick
+    public static final int NETWORK_FETCH_INTERVAL_MS  = 30_000;  // 30s — real network fetch
+    public static final int REFRESH_INTERVAL_INDIAN_MS = 30_000;  // 30s — Indian rates (Ambica+MCX)
 
-    // SharedPrefs cache key
-    public static final String PREF_CACHED_PRICE = "cached_metal_price";
+    // SharedPrefs keys
+    public static final String PREF_CACHED_PRICE    = "cached_metal_price";
     public static final String PREF_LAST_FETCH_TIME = "last_fetch_time";
 
-    // ── Gold/Silver constants ─────────────────────────────────────────────
-    public static final double GOLD_GST_PCT   = 3.0;
-    public static final double SILVER_GST_PCT = 3.0;
-    public static final double TOLA_GRAMS     = 11.6638;
-    public static final double OUNCE_GRAMS    = 31.1035;
+    // Gold/Silver constants
+    public static final double TOLA_GRAMS  = 11.6638;
+    public static final double OUNCE_GRAMS = 31.1035;
 
     public static final Map<String, Double> KARAT_MULTIPLIER = new LinkedHashMap<String, Double>() {{
         put("24K", 1.0000);
@@ -38,15 +31,6 @@ public class AppConstants {
         put("18K", 0.7500);
         put("14K", 0.5833);
     }};
-
-    public static final List<String> GOLD_PRODUCT_LABELS = Arrays.asList(
-            "RETAIL 995", "RTGS 995", "995 WITH GST",
-            "RETAIL 999", "RTGS 999", "999 WITH GST"
-    );
-
-    public static final List<String> SILVER_PRODUCT_LABELS = Arrays.asList(
-            "RETAIL 999", "RTGS 999", "999 WITH GST"
-    );
 
     public static final List<String[]> INDIAN_STATES = Arrays.asList(
             new String[]{"Andhra Pradesh",   "Hyderabad"},

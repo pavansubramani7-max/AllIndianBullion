@@ -6,20 +6,35 @@
     android:gravity="center"
     android:background="@color/black">
 
-    <ImageView
-        android:id="@+id/splash_logo"
-        android:layout_width="110dp"
-        android:layout_height="110dp"
-        android:src="@drawable/ic_aib_logo"/>
+    <!-- Glow ring behind logo -->
+    <FrameLayout
+        android:layout_width="140dp"
+        android:layout_height="140dp"
+        android:gravity="center">
+
+        <View
+            android:layout_width="130dp"
+            android:layout_height="130dp"
+            android:layout_gravity="center"
+            android:background="@drawable/bg_splash_glow"
+            android:alpha="0.3"/>
+
+        <ImageView
+            android:id="@+id/splash_logo"
+            android:layout_width="100dp"
+            android:layout_height="100dp"
+            android:layout_gravity="center"
+            android:src="@drawable/ic_aib_logo"/>
+    </FrameLayout>
 
     <TextView
         android:id="@+id/splash_title"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="20dp"
+        android:layout_marginTop="24dp"
         android:text="All India Bullion"
         android:textColor="@color/gold_primary"
-        android:textSize="26sp"
+        android:textSize="28sp"
         android:textStyle="bold"
         android:letterSpacing="0.05"/>
 
@@ -27,16 +42,28 @@
         android:id="@+id/splash_subtitle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
+        android:layout_marginTop="8dp"
         android:text="Your Trusted Bullion Partner"
         android:textColor="@color/text_secondary"
-        android:textSize="13sp"/>
+        android:textSize="14sp"
+        android:letterSpacing="0.03"/>
 
+    <!-- Animated gold bar -->
     <View
         android:id="@+id/splash_shimmer_bar"
-        android:layout_width="160dp"
-        android:layout_height="2dp"
-        android:layout_marginTop="40dp"
-        android:background="@color/gold_primary"/>
+        android:layout_width="180dp"
+        android:layout_height="3dp"
+        android:layout_marginTop="48dp"
+        android:background="@drawable/bg_splash_bar"/>
+
+    <TextView
+        android:id="@+id/splash_version"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:text="v2.0 • Live Rates • AI Powered"
+        android:textColor="@color/text_muted"
+        android:textSize="11sp"
+        android:letterSpacing="0.05"/>
 
 </LinearLayout>

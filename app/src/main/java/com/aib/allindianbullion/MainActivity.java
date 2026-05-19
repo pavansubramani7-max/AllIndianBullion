@@ -5,16 +5,17 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentTransaction;
 import com.aib.allindianbullion.databinding.ActivityMainBinding;
+import com.aib.allindianbullion.data.repository.ViewModelHolder;
 import com.aib.allindianbullion.ui.calculator.CalculatorFragment;
+import com.aib.allindianbullion.ui.chat.AiChatFragment;
 import com.aib.allindianbullion.ui.cityrates.CityRatesFragment;
-import com.aib.allindianbullion.ui.dealers.DealersFragment;
 import com.aib.allindianbullion.ui.home.HomeFragment;
 import com.aib.allindianbullion.ui.liverates.LiveRatesFragment;
 
 public class MainActivity extends AppCompatActivity {
 
     private ActivityMainBinding binding;
-    private final Fragment[] fragments = new Fragment[5];
+    private final Fragment[] fragments = new Fragment[4];
     private int currentIndex = 0;
 
     @Override
@@ -23,11 +24,12 @@ public class MainActivity extends AppCompatActivity {
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
+        ViewModelHolder.getInstance(this).startAutoRefresh();
+
         fragments[0] = new HomeFragment();
         fragments[1] = new LiveRatesFragment();
         fragments[2] = new CalculatorFragment();
         fragments[3] = new CityRatesFragment();
-        fragments[4] = new DealersFragment();
 
         FragmentTransaction ft = getSupportFragmentManager().beginTransaction();
         for (int i = 0; i < fragments.length; i++) {
@@ -43,16 +45,19 @@ public class MainActivity extends AppCompatActivity {
             else if (id == R.id.nav_live_rates)  index = 1;
             else if (id == R.id.nav_calculator)  index = 2;
             else if (id == R.id.nav_city_rates)  index = 3;
-            else if (id == R.id.nav_dealers)     index = 4;
             switchTab(index);
             return true;
+        });
+
+        binding.fabAiChat.setOnClickListener(v -> {
+            AiChatFragment chat = new AiChatFragment();
+            chat.show(getSupportFragmentManager(), "ai_chat");
         });
     }
 
     public void switchTab(int index) {
         if (index == currentIndex) return;
-        getSupportFragmentManager()
-                .beginTransaction()
+        getSupportFragmentManager().beginTransaction()
                 .hide(fragments[currentIndex])
                 .show(fragments[index])
                 .commitAllowingStateLoss();
@@ -60,11 +65,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     public void navigateTo(int index) {
-        int[] ids = {
-            R.id.nav_home, R.id.nav_live_rates, R.id.nav_calculator,
-            R.id.nav_city_rates, R.id.nav_dealers
-        };
-        if (index < ids.length)
-            binding.bottomNav.setSelectedItemId(ids[index]);
+        int[] ids = {R.id.nav_home, R.id.nav_live_rates, R.id.nav_calculator, R.id.nav_city_rates};
+        if (index < ids.length) binding.bottomNav.setSelectedItemId(ids[index]);
     }
 }

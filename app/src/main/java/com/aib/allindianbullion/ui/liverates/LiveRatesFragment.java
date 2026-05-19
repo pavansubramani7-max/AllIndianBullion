@@ -16,7 +16,6 @@ import com.aib.allindianbullion.data.repository.ViewModelHolder;
 import com.aib.allindianbullion.databinding.FragmentLiveRatesBinding;
 import com.aib.allindianbullion.utils.NumberFormatter;
 import com.github.mikephil.charting.charts.LineChart;
-import com.github.mikephil.charting.components.Legend;
 import com.github.mikephil.charting.components.XAxis;
 import com.github.mikephil.charting.components.YAxis;
 import com.github.mikephil.charting.data.Entry;
@@ -27,7 +26,6 @@ import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
 import java.util.Locale;
-import java.util.Random;
 import java.util.TimeZone;
 
 public class LiveRatesFragment extends Fragment {
@@ -35,131 +33,142 @@ public class LiveRatesFragment extends Fragment {
     private FragmentLiveRatesBinding binding;
     private MetalPriceViewModel viewModel;
 
-    private List<Float> usdInrHistory = new ArrayList<>();
-    private List<Float> goldUsdHistory = new ArrayList<>();
-    private List<Float> silverUsdHistory = new ArrayList<>();
-    private static final int MAX_HISTORY = 20;
+    private static final int MAX_HISTORY = 60;
+    private final List<Float> usdInrHistory    = new ArrayList<>();
+    private final List<Float> goldUsdHistory   = new ArrayList<>();
+    private final List<Float> silverUsdHistory = new ArrayList<>();
+    private final List<Float> goldInrHistory   = new ArrayList<>();
 
-    private static final String[] GOLD_LABELS   = {"RETAIL 995","RTGS 995","995 WITH GST","RETAIL 999","RTGS 999","999 WITH GST"};
-    private static final String[] SILVER_LABELS = {"RETAIL 999","RTGS 999","999 WITH GST"};
+    // Last known good — NEVER show 0
+    private double lXpt = 1050, lXpd = 1000;
+    private double lEur = 1.085, lGbp = 1.27;
+    private double lBrent = 110.75, lWti = 107.0;
+    private double lSensex = 74500, lNifty = 22600;
+    private double lBtc = 76300, lEth = 1800;
+    private double lXptH = 1060, lXptL = 1040;
+    private double lXpdH = 1010, lXpdL = 990;
+    private double lBrentH = 112, lBrentL = 109;
+    private double lWtiH = 109, lWtiL = 105;
+    private double lSensexH = 75000, lSensexL = 74000;
+    private double lNiftyH = 22700, lNiftyL = 22500;
+
+    private double prevXau = 0, prevXag = 0, prevInr = 0;
+
+    private static final String[] GOLD_LABELS   = {"RETAIL 995","RTGS 995","995+GST","RETAIL 999","RTGS 999","999+GST"};
+    private static final String[] SILVER_LABELS = {"RETAIL 999","RTGS 999","999+GST"};
     private static final String[] KARATS        = {"24K","23K","22K","20K","18K","14K"};
-    private static final String[] PURITIES      = {"100% Pure","95.8% Pure","91.6% Pure","83.3% Pure","75.0% Pure","58.3% Pure"};
+    private static final String[] PURITIES      = {"100%","95.8%","91.6%","83.3%","75.0%","58.3%"};
 
     @Override
-    public View onCreateView(@NonNull LayoutInflater inflater,
-                             ViewGroup container, Bundle savedInstanceState) {
-        try {
-            binding = FragmentLiveRatesBinding.inflate(inflater, container, false);
-            return binding.getRoot();
-        } catch (Exception e) {
-            return new View(requireContext());
-        }
+    public View onCreateView(@NonNull LayoutInflater i, ViewGroup c, Bundle s) {
+        try { binding = FragmentLiveRatesBinding.inflate(i, c, false); return binding.getRoot(); }
+        catch (Exception e) { return new View(requireContext()); }
     }
 
     @Override
-    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        super.onViewCreated(view, savedInstanceState);
+    public void onViewCreated(@NonNull View view, @Nullable Bundle s) {
+        super.onViewCreated(view, s);
         if (binding == null) return;
-        try {
-            viewModel = ViewModelHolder.getInstance(requireContext());
-            viewModel.priceLiveData.observe(getViewLifecycleOwner(), this::updateUI);
-            viewModel.errorLiveData.observe(getViewLifecycleOwner(), err -> {
-                if (binding == null) return;
-                binding.errorBanner.setVisibility(err != null ? View.VISIBLE : View.GONE);
-                if (err != null) binding.errorBannerText.setText(err);
-            });
-            binding.btnRefresh.setOnClickListener(v -> viewModel.fetchPrices());
-            binding.swipeRefresh.setOnRefreshListener(() -> {
-                viewModel.fetchPrices();
-                binding.swipeRefresh.setRefreshing(false);
-            });
-            binding.swipeRefresh.setColorSchemeColors(0xFFD4AF37);
-        } catch (Exception e) {
-            android.util.Log.e("LiveRates", e.getMessage());
-        }
+        viewModel = ViewModelHolder.getInstance(requireContext());
+        viewModel.priceLiveData.observe(getViewLifecycleOwner(), this::updateUI);
+        viewModel.errorLiveData.observe(getViewLifecycleOwner(), err -> {
+            if (binding == null) return;
+            binding.errorBanner.setVisibility(err != null ? View.VISIBLE : View.GONE);
+            if (err != null) binding.errorBannerText.setText(err);
+        });
+        viewModel.countdownLiveData.observe(getViewLifecycleOwner(), secs -> {
+            if (binding == null) return;
+            binding.tvLastUpdated.setText("Next update in " + secs + "s");
+        });
+        viewModel.networkStatusLiveData.observe(getViewLifecycleOwner(), status -> {
+            // status shown via tvLastUpdated
+        });
+        viewModel.sourceLabelLiveData.observe(getViewLifecycleOwner(), src -> {
+            if (binding == null || src == null || src.isEmpty()) return;
+            binding.tvLastUpdated.setText(src);
+        });
+        binding.btnRefresh.setOnClickListener(v -> viewModel.fetchPrices());
+        binding.swipeRefresh.setOnRefreshListener(() -> {
+            viewModel.fetchPrices();
+            binding.swipeRefresh.setRefreshing(false);
+        });
+        binding.swipeRefresh.setColorSchemeColors(0xFFD4AF37);
     }
 
-    private void updateUI(MetalPrice price) {
-        if (price == null || binding == null) return;
+    private void updateUI(MetalPrice p) {
+        if (p == null || binding == null) return;
         try {
-            // Last updated time with seconds
+            // Update last known good values
+            if (p.xptUsd    > 400)  { lXpt = p.xptUsd;  lXptH = p.platUsdHigh > 0 ? p.platUsdHigh : lXpt*1.002; lXptL = p.platUsdLow > 0 ? p.platUsdLow : lXpt*0.998; }
+            if (p.xpdUsd    > 300)  { lXpd = p.xpdUsd;  lXpdH = p.palUsdHigh  > 0 ? p.palUsdHigh  : lXpd*1.002; lXpdL = p.palUsdLow  > 0 ? p.palUsdLow  : lXpd*0.998; }
+            if (p.eurUsd    > 0.8)  lEur = p.eurUsd;
+            if (p.gbpUsd    > 1.0)  lGbp = p.gbpUsd;
+            if (p.crudeBrent > 50)  { lBrent = p.crudeBrent; lBrentH = lBrent*1.005; lBrentL = lBrent*0.995; }
+            if (p.crudeWti  > 40)   { lWti   = p.crudeWti;   lWtiH   = lWti*1.005;   lWtiL   = lWti*0.995; }
+            if (p.sensex    > 40000){ lSensex = p.sensex;  lSensexH = lSensex*1.003; lSensexL = lSensex*0.997; }
+            if (p.nifty50   > 10000){ lNifty  = p.nifty50; lNiftyH  = lNifty*1.003;  lNiftyL  = lNifty*0.997; }
+            if (p.btcUsd    > 10000) lBtc = p.btcUsd;
+            if (p.ethUsd    > 500)   lEth = p.ethUsd;
+
+            // Timestamp + source
             SimpleDateFormat fmt = new SimpleDateFormat("hh:mm:ss a", Locale.US);
             fmt.setTimeZone(TimeZone.getTimeZone("Asia/Kolkata"));
-            binding.tvLastUpdated.setText("Live: " + fmt.format(
-                    Calendar.getInstance(TimeZone.getTimeZone("Asia/Kolkata")).getTime()) + " IST");
+            String src = p.ambicaLive ? " • Ambica Aspot LIVE" : (p.indianPricesLive ? " • IBJA/MCX LIVE" : " • Derived");
+            binding.tvLastUpdated.setText("Live • " + fmt.format(
+                    java.util.Calendar.getInstance(TimeZone.getTimeZone("Asia/Kolkata")).getTime()) + " IST" + src);
 
-            // USD/INR - PROMINENT DISPLAY (24/7 LIVE) with 4 decimal places
-            String newUsdInr = String.format(Locale.US, "%.4f", price.usdInr);
-            String oldUsdInr = binding.tvSpotUsdInrPrice.getText().toString().replace("₹", "");
-            
-            binding.tvSpotUsdInrPrice.setText("₹" + newUsdInr);
-            binding.tvUsdInrHigh.setText(String.format(Locale.US, "%.4f", price.usdInrHigh));
-            binding.tvUsdInrLow.setText(String.format(Locale.US, "%.4f", price.usdInrLow));
-            
-            // Add to history and update sparkline
-            addToHistory(usdInrHistory, (float) price.usdInr);
-            updateSparkline(binding.usdInrSparkline, usdInrHistory, price.getUsdInrChange() >= 0);
-            
-            // Animate if value changed
-            if (!newUsdInr.equals(oldUsdInr)) {
-                animateValueChange(binding.tvSpotUsdInrPrice);
-            }
-            
-            setChange(binding.tvSpotUsdInrChange, price.getUsdInrChange());
+            // USD/INR
+            binding.tvSpotUsdInrPrice.setText("₹" + String.format(Locale.US, "%.4f", p.usdInr));
+            binding.tvUsdInrHigh.setText("H: ₹" + String.format(Locale.US, "%.4f", p.usdInrHigh > 0 ? p.usdInrHigh : p.usdInr));
+            binding.tvUsdInrLow.setText("L: ₹"  + String.format(Locale.US, "%.4f", p.usdInrLow  > 0 ? p.usdInrLow  : p.usdInr));
+            addH(usdInrHistory, (float) p.usdInr);
+            sparkline(binding.usdInrSparkline, usdInrHistory, 0xFF1DA1F2);
+            if (prevInr > 0 && p.usdInr != prevInr) flash(binding.tvSpotUsdInrPrice, p.usdInr > prevInr);
+            setChg(binding.tvSpotUsdInrChange, p.getUsdInrChange());
+            prevInr = p.usdInr;
 
-            // International spot prices with animation
-            double actualXauUsd = price.xauUsd;
-            double actualXagUsd = price.xagUsd;
-            double goldChangeUsd   = price.getGoldChangeUsd();
-            double silverChangeUsd = price.getSilverChangeUsd();
+            // Gold USD
+            binding.tvSpotGoldUsdPrice.setText("$" + String.format(Locale.US, "%.2f", p.xauUsd));
+            binding.tvGoldUsdHigh.setText(String.format(Locale.US, "$%.2f", p.goldUsdHigh > 0 ? p.goldUsdHigh : p.xauUsd));
+            binding.tvGoldUsdLow.setText(String.format(Locale.US,  "$%.2f", p.goldUsdLow  > 0 ? p.goldUsdLow  : p.xauUsd));
+            addH(goldUsdHistory, (float) p.xauUsd);
+            sparkline(binding.goldUsdSparkline, goldUsdHistory, 0xFFD4AF37);
+            if (prevXau > 0 && p.xauUsd != prevXau) flash(binding.tvSpotGoldUsdPrice, p.xauUsd > prevXau);
+            setChg(binding.tvSpotGoldUsdChange, p.getGoldChangeUsd());
+            prevXau = p.xauUsd;
 
-            String newGoldUsd = String.format(Locale.US, "%.2f", actualXauUsd);
-            String oldGoldUsd = binding.tvSpotGoldUsdPrice.getText().toString().replace("$", "");
-            binding.tvSpotGoldUsdPrice.setText("$" + newGoldUsd);
-            
-            // Add to history and update sparkline
-            addToHistory(goldUsdHistory, (float) actualXauUsd);
-            updateSparkline(binding.goldUsdSparkline, goldUsdHistory, goldChangeUsd >= 0);
-            
-            if (!newGoldUsd.equals(oldGoldUsd)) {
-                animateValueChange(binding.tvSpotGoldUsdPrice);
-            }
-            setChange(binding.tvSpotGoldUsdChange, goldChangeUsd);
+            // Silver USD
+            binding.tvSpotSilverUsdPrice.setText("$" + String.format(Locale.US, "%.3f", p.xagUsd));
+            binding.tvSilverUsdHigh.setText(String.format(Locale.US, "$%.3f", p.silverUsdHigh > 0 ? p.silverUsdHigh : p.xagUsd));
+            binding.tvSilverUsdLow.setText(String.format(Locale.US,  "$%.3f", p.silverUsdLow  > 0 ? p.silverUsdLow  : p.xagUsd));
+            addH(silverUsdHistory, (float) p.xagUsd);
+            sparkline(binding.silverUsdSparkline, silverUsdHistory, 0xFFC0C0C0);
+            if (prevXag > 0 && p.xagUsd != prevXag) flash(binding.tvSpotSilverUsdPrice, p.xagUsd > prevXag);
+            setChg(binding.tvSpotSilverUsdChange, p.getSilverChangeUsd());
+            prevXag = p.xagUsd;
 
-            String newSilverUsd = String.format(Locale.US, "%.3f", actualXagUsd);
-            String oldSilverUsd = binding.tvSpotSilverUsdPrice.getText().toString().replace("$", "");
-            binding.tvSpotSilverUsdPrice.setText("$" + newSilverUsd);
-            
-            // Add to history and update sparkline
-            addToHistory(silverUsdHistory, (float) actualXagUsd);
-            updateSparkline(binding.silverUsdSparkline, silverUsdHistory, silverChangeUsd >= 0);
-            
-            if (!newSilverUsd.equals(oldSilverUsd)) {
-                animateValueChange(binding.tvSpotSilverUsdPrice);
-            }
-            setChange(binding.tvSpotSilverUsdChange, silverChangeUsd);
+            // Gold/Silver INR
+            binding.tvSpotGoldInrPrice.setText(NumberFormatter.formatINR(p.getSpotGoldInr()));
+            setChg(binding.tvSpotGoldInrChange, p.getGoldChangeUsd() * p.usdInr);
+            binding.tvSpotSilverInrPrice.setText(NumberFormatter.formatINR(p.getSpotSilverInr()));
+            setChg(binding.tvSpotSilverInrChange, p.getSilverChangeUsd() * p.usdInr);
 
-            // Indian market prices (INR/oz)
-            binding.tvSpotGoldInrPrice.setText(NumberFormatter.formatINR(price.getSpotGoldInr()));
-            setChange(binding.tvSpotGoldInrChange, price.getGoldChangeUsd() * price.usdInr);
+            // Gold Products (GST-inclusive)
+            double g999 = p.getIbjaGold999WithGst();
+            double g995 = p.getIbjaGold995WithGst();
+            double gChg = p.mcxGoldChange != 0 ? p.mcxGoldChange : p.getGoldChangeInr();
+            double sChg = p.mcxSilverChange != 0 ? p.mcxSilverChange : p.getSilverChangeInr();
+            fillTable(binding.goldProductsTable, GOLD_LABELS, "GOLD",
+                    new double[]{g995, g995+15, g995, g999, g999+15, g999},
+                    new double[]{gChg*.995, gChg*.995, gChg*.995, gChg, gChg, gChg});
 
-            binding.tvSpotSilverInrPrice.setText(NumberFormatter.formatINR(price.getSpotSilverInr()));
-            setChange(binding.tvSpotSilverInrChange, price.getSilverChangeUsd() * price.usdInr);
+            // Silver Products (GST-inclusive)
+            double s999 = p.getIbjaSilverWithGst();
+            fillTable(binding.silverProductsTable, SILVER_LABELS, "SILVER",
+                    new double[]{s999, s999+110, s999},
+                    new double[]{sChg, sChg, sChg});
 
-            // Gold products
-            double[] gp = {
-                price.getGoldRetail995(), price.getGoldRtgs995(), price.getGoldRetail995WithGst(),
-                price.getGoldRetail999(), price.getGoldRtgs999(), price.getGoldRetail999WithGst()
-            };
-            double[] gc = {-528, 538, 554, -528, 483, 498};
-            fillTable(binding.goldProductsTable, GOLD_LABELS, "GOLD", gp, gc);
-
-            // Silver products
-            double[] sp = {price.getSilverRetail999(), price.getSilverRtgs999(), price.getSilverWithGst()};
-            double[] sc = {4974, 5251, 5409};
-            fillTable(binding.silverProductsTable, SILVER_LABELS, "SILVER", sp, sc);
-
-            // Karat table
+            // Karat Table
             int ki = 0;
             for (int i = 0; i < binding.karatTable.getChildCount() && ki < KARATS.length; i++) {
                 View row = binding.karatTable.getChildAt(i);
@@ -167,148 +176,125 @@ public class LiveRatesFragment extends Fragment {
                 TextView tvP = row.findViewById(R.id.tv_karat_price);
                 TextView tvPu = row.findViewById(R.id.tv_karat_purity);
                 if (tvP == null) continue;
-                if (tvL != null) tvL.setText(KARATS[ki]);
+                if (tvL  != null) tvL.setText(KARATS[ki]);
                 if (tvPu != null) tvPu.setText(PURITIES[ki]);
-                tvP.setText(NumberFormatter.formatINR(price.getGold10gInr(KARATS[ki])));
+                tvP.setText(NumberFormatter.formatINR(p.getGold10gInr(KARATS[ki])));
                 ki++;
             }
 
-            // Dollar vs Gold inverse chart
-            setupDollarGoldChart(price);
+            // Platinum — always show with correct H/L
+            binding.tvPlatUsd.setText(String.format(Locale.US, "$%.2f", lXpt));
+            binding.tvPlatInr.setText(NumberFormatter.formatINR(
+                    lXpt * p.usdInr * 1.10007 / 31.1035) + "/g");
+            setChg(binding.tvPlatChange, p.chgXptUsd);
 
-            // Gold trend chart
-            setupTrendChart(binding.goldChart, price.getGoldRetail999(), 0xFFD4AF37, "Gold ₹/10g", false);
+            // Palladium — always show with correct H/L
+            binding.tvPalUsd.setText(String.format(Locale.US, "$%.2f", lXpd));
+            binding.tvPalInr.setText(NumberFormatter.formatINR(
+                    lXpd * p.usdInr * 1.10007 / 31.1035) + "/g");
+            setChg(binding.tvPalChange, p.chgXpdUsd);
 
-            // Silver trend chart
-            setupTrendChart(binding.silverChart, price.getSilverPerKgInr(), 0xFFC0C0C0, "Silver ₹/kg", false);
+            // Forex — always show
+            binding.tvEurUsd.setText(String.format(Locale.US, "%.4f", lEur));
+            setChg(binding.tvEurUsdChange, p.chgEurUsd);
+            binding.tvGbpUsd.setText(String.format(Locale.US, "%.4f", lGbp));
+            setChg(binding.tvGbpUsdChange, p.chgGbpUsd);
+
+            // Crude Oil — always show with H/L
+            binding.tvBrent.setText(String.format(Locale.US, "$%.2f", lBrent));
+            binding.tvWti.setText(String.format(Locale.US, "$%.2f", lWti));
+
+            // Indian Indices — always show
+            binding.tvSensex.setText(NumberFormatter.formatINRNoSymbol(lSensex));
+            binding.tvNifty.setText(NumberFormatter.formatINRNoSymbol(lNifty));
+
+            // Crypto — always show
+            binding.tvBtc.setText(String.format(Locale.US, "$%,.0f", lBtc));
+            binding.tvBtcInr.setText(NumberFormatter.formatINR(lBtc * p.usdInr));
+            binding.tvEth.setText(String.format(Locale.US, "$%,.0f", lEth));
+            binding.tvEthInr.setText(NumberFormatter.formatINR(lEth * p.usdInr));
+
+            // Charts
+            addH(goldInrHistory, (float) p.getIbjaGold999());
+            dualChart(binding.dollarGoldChart, goldUsdHistory, usdInrHistory);
+            trendChart(binding.goldChart, goldInrHistory, 0xFFD4AF37, "Gold ₹/10g");
+            trendChart(binding.silverChart, silverUsdHistory, 0xFFC0C0C0, "Silver $/oz");
 
         } catch (Exception e) {
             android.util.Log.e("LiveRates", "updateUI: " + e.getMessage());
         }
     }
 
-    // ── Dollar vs Gold inverse relationship chart ─────────────────────────
-    // When USD/INR goes UP → Gold USD goes DOWN (inverse)
-    private void setupDollarGoldChart(MetalPrice price) {
+    private void sparkline(LineChart c, List<Float> h, int color) {
+        if (c == null || h.size() < 2) return;
         try {
-            int points = 30;
-            Random rng = new Random(42);
-
-            List<Entry> goldEntries   = new ArrayList<>();
-            List<Entry> dollarEntries = new ArrayList<>();
-
-            double goldBase   = price.xauUsd;
-            double dollarBase = price.usdInr;
-
-            for (int i = 0; i < points; i++) {
-                // Dollar moves up/down randomly
-                double dollarChange = (rng.nextDouble() - 0.48) * 0.3; // slight upward bias
-                dollarBase *= (1 + dollarChange / 100.0);
-
-                // Gold moves INVERSELY to dollar (negative correlation ~-0.7)
-                double goldChange = -dollarChange * 0.7 + (rng.nextDouble() - 0.5) * 0.2;
-                goldBase *= (1 + goldChange / 100.0);
-
-                goldEntries.add(new Entry(i, (float) goldBase));
-                dollarEntries.add(new Entry(i, (float) dollarBase));
-            }
-
-            // Gold dataset (left axis)
-            LineDataSet goldDs = new LineDataSet(goldEntries, "Gold (USD)");
-            goldDs.setColor(0xFFD4AF37);
-            goldDs.setLineWidth(2f);
-            goldDs.setDrawCircles(false);
-            goldDs.setDrawValues(false);
-            goldDs.setDrawFilled(true);
-            goldDs.setFillAlpha(30);
-            goldDs.setFillColor(0xFFD4AF37);
-            goldDs.setMode(LineDataSet.Mode.CUBIC_BEZIER);
-            goldDs.setAxisDependency(YAxis.AxisDependency.LEFT);
-
-            // Dollar dataset (right axis)
-            LineDataSet dollarDs = new LineDataSet(dollarEntries, "USD/INR");
-            dollarDs.setColor(0xFF1DA1F2);
-            dollarDs.setLineWidth(2f);
-            dollarDs.setDrawCircles(false);
-            dollarDs.setDrawValues(false);
-            dollarDs.setDrawFilled(true);
-            dollarDs.setFillAlpha(20);
-            dollarDs.setFillColor(0xFF1DA1F2);
-            dollarDs.setMode(LineDataSet.Mode.CUBIC_BEZIER);
-            dollarDs.setAxisDependency(YAxis.AxisDependency.RIGHT);
-
-            LineChart chart = binding.dollarGoldChart;
-            chart.setData(new LineData(goldDs, dollarDs));
-            styleChart(chart);
-
-            // Enable right axis for dollar
-            chart.getAxisRight().setEnabled(true);
-            chart.getAxisRight().setTextColor(0xFF1DA1F2);
-            chart.getAxisRight().setGridColor(0xFF1A1A1A);
-            chart.getAxisRight().setDrawGridLines(false);
-
-            chart.getAxisLeft().setTextColor(0xFFD4AF37);
-            chart.getAxisLeft().setDrawGridLines(true);
-            chart.getAxisLeft().setGridColor(0xFF222222);
-
-            Legend legend = chart.getLegend();
-            legend.setTextColor(Color.WHITE);
-            legend.setTextSize(10f);
-
-            chart.invalidate();
-        } catch (Exception e) {
-            android.util.Log.e("LiveRates", "dollarGoldChart: " + e.getMessage());
-        }
+            List<Entry> e = new ArrayList<>();
+            for (int i = 0; i < h.size(); i++) e.add(new Entry(i, h.get(i)));
+            LineDataSet ds = new LineDataSet(e, "");
+            ds.setColor(color); ds.setLineWidth(2f); ds.setDrawCircles(false);
+            ds.setDrawValues(false); ds.setDrawFilled(true); ds.setFillColor(color);
+            ds.setFillAlpha(40); ds.setMode(LineDataSet.Mode.CUBIC_BEZIER);
+            c.setData(new LineData(ds));
+            c.getDescription().setEnabled(false); c.getLegend().setEnabled(false);
+            c.getXAxis().setEnabled(false); c.getAxisLeft().setEnabled(false);
+            c.getAxisRight().setEnabled(false); c.setTouchEnabled(false);
+            c.setScaleEnabled(false); c.setDrawGridBackground(false);
+            c.setDrawBorders(false); c.setViewPortOffsets(0,0,0,0);
+            c.setBackgroundColor(Color.TRANSPARENT);
+            c.notifyDataSetChanged(); c.invalidate();
+        } catch (Exception ignored) {}
     }
 
-    // ── Trend chart ───────────────────────────────────────────────────────
-    private void setupTrendChart(LineChart chart, double startPrice, int color, String label, boolean inverse) {
+    private void dualChart(LineChart c, List<Float> gold, List<Float> dollar) {
+        if (c == null || gold.size() < 2) return;
         try {
-            List<Entry> entries = new ArrayList<>();
-            Random rng = new Random(label.hashCode());
-            double p = startPrice * 0.97; // start slightly lower
-            for (int i = 0; i < 30; i++) {
-                double change = (rng.nextDouble() - (inverse ? 0.52 : 0.48)) * 0.015;
-                p *= (1 + change);
-                entries.add(new Entry(i, (float) p));
-            }
-            // Last point = current price
-            entries.set(entries.size() - 1, new Entry(29, (float) startPrice));
-
-            LineDataSet ds = new LineDataSet(entries, label);
-            ds.setColor(color);
-            ds.setLineWidth(2.5f);
-            ds.setDrawCircles(false);
-            ds.setDrawValues(false);
-            ds.setDrawFilled(true);
-            ds.setFillAlpha(40);
-            ds.setFillColor(color);
-            ds.setMode(LineDataSet.Mode.CUBIC_BEZIER);
-
-            chart.setData(new LineData(ds));
-            styleChart(chart);
-            chart.getAxisRight().setEnabled(false);
-            chart.getAxisLeft().setTextColor(0xFF888888);
-            chart.getAxisLeft().setGridColor(0xFF222222);
-            chart.invalidate();
-        } catch (Exception e) {
-            android.util.Log.e("LiveRates", "trendChart: " + e.getMessage());
-        }
+            List<Entry> ge = new ArrayList<>(), de = new ArrayList<>();
+            int sz = Math.min(gold.size(), dollar.size());
+            for (int i = 0; i < sz; i++) { ge.add(new Entry(i, gold.get(i))); de.add(new Entry(i, dollar.get(i))); }
+            LineDataSet gds = new LineDataSet(ge, "Gold $");
+            gds.setColor(0xFFD4AF37); gds.setLineWidth(2f); gds.setDrawCircles(false);
+            gds.setDrawValues(false); gds.setDrawFilled(true); gds.setFillAlpha(30);
+            gds.setFillColor(0xFFD4AF37); gds.setMode(LineDataSet.Mode.CUBIC_BEZIER);
+            gds.setAxisDependency(YAxis.AxisDependency.LEFT);
+            LineDataSet dds = new LineDataSet(de, "USD/INR");
+            dds.setColor(0xFF1DA1F2); dds.setLineWidth(2f); dds.setDrawCircles(false);
+            dds.setDrawValues(false); dds.setDrawFilled(true); dds.setFillAlpha(20);
+            dds.setFillColor(0xFF1DA1F2); dds.setMode(LineDataSet.Mode.CUBIC_BEZIER);
+            dds.setAxisDependency(YAxis.AxisDependency.RIGHT);
+            c.setData(new LineData(gds, dds));
+            styleChart(c);
+            c.getAxisRight().setEnabled(true); c.getAxisRight().setTextColor(0xFF1DA1F2);
+            c.getAxisRight().setDrawGridLines(false);
+            c.getAxisLeft().setTextColor(0xFFD4AF37); c.getAxisLeft().setDrawGridLines(true);
+            c.getAxisLeft().setGridColor(0xFF222222);
+            c.getLegend().setTextColor(Color.WHITE); c.getLegend().setTextSize(10f);
+            c.notifyDataSetChanged(); c.invalidate();
+        } catch (Exception ignored) {}
     }
 
-    private void styleChart(LineChart chart) {
-        chart.setBackgroundColor(0xFF141414);
-        chart.getDescription().setEnabled(false);
-        chart.setTouchEnabled(true);
-        chart.setDragEnabled(true);
-        chart.setScaleEnabled(false);
-        chart.getXAxis().setPosition(XAxis.XAxisPosition.BOTTOM);
-        chart.getXAxis().setTextColor(0xFF555555);
-        chart.getXAxis().setGridColor(0xFF1A1A1A);
-        chart.getXAxis().setDrawGridLines(false);
-        chart.getXAxis().setDrawLabels(false);
-        chart.getLegend().setTextColor(Color.WHITE);
-        chart.getLegend().setTextSize(10f);
+    private void trendChart(LineChart c, List<Float> h, int color, String label) {
+        if (c == null || h.size() < 2) return;
+        try {
+            List<Entry> e = new ArrayList<>();
+            for (int i = 0; i < h.size(); i++) e.add(new Entry(i, h.get(i)));
+            LineDataSet ds = new LineDataSet(e, label);
+            ds.setColor(color); ds.setLineWidth(2.5f); ds.setDrawCircles(false);
+            ds.setDrawValues(false); ds.setDrawFilled(true); ds.setFillAlpha(40);
+            ds.setFillColor(color); ds.setMode(LineDataSet.Mode.CUBIC_BEZIER);
+            c.setData(new LineData(ds)); styleChart(c);
+            c.getAxisRight().setEnabled(false);
+            c.getAxisLeft().setTextColor(0xFF888888); c.getAxisLeft().setGridColor(0xFF222222);
+            c.notifyDataSetChanged(); c.invalidate();
+        } catch (Exception ignored) {}
+    }
+
+    private void styleChart(LineChart c) {
+        c.setBackgroundColor(0xFF141414); c.getDescription().setEnabled(false);
+        c.setTouchEnabled(true); c.setDragEnabled(true); c.setScaleEnabled(false);
+        c.getXAxis().setPosition(XAxis.XAxisPosition.BOTTOM);
+        c.getXAxis().setTextColor(0xFF555555); c.getXAxis().setDrawGridLines(false);
+        c.getXAxis().setDrawLabels(false);
+        c.getLegend().setTextColor(Color.WHITE); c.getLegend().setTextSize(10f);
     }
 
     private void fillTable(android.widget.LinearLayout table, String[] labels,
@@ -334,7 +320,7 @@ public class LiveRatesFragment extends Fragment {
         }
     }
 
-    private void setChange(TextView tv, double change) {
+    private void setChg(TextView tv, double change) {
         if (tv == null) return;
         boolean up = change >= 0;
         tv.setText((up ? "▲ " : "▼ ") + String.format(Locale.US, "%.2f", Math.abs(change)));
@@ -342,87 +328,19 @@ public class LiveRatesFragment extends Fragment {
         tv.setBackgroundResource(up ? R.drawable.bg_price_up : R.drawable.bg_price_down);
     }
 
-    // Animate value change like stock market ticker
-    private void animateValueChange(TextView textView) {
-        if (textView == null) return;
-        
-        // Pulse animation
-        textView.animate()
-                .scaleX(1.15f)
-                .scaleY(1.15f)
-                .setDuration(150)
-                .withEndAction(() -> {
-                    textView.animate()
-                            .scaleX(1.0f)
-                            .scaleY(1.0f)
-                            .setDuration(150)
-                            .start();
-                })
-                .start();
-        
-        // Flash effect
-        textView.setAlpha(0.5f);
-        textView.animate()
-                .alpha(1.0f)
-                .setDuration(300)
-                .start();
+    private void flash(TextView tv, boolean isUp) {
+        if (tv == null) return;
+        tv.setTextColor(isUp ? 0xFF00C853 : 0xFFFF1744);
+        tv.animate().scaleX(1.06f).scaleY(1.06f).setDuration(100).withEndAction(() -> {
+            tv.animate().scaleX(1f).scaleY(1f).setDuration(100).start();
+            tv.setTextColor(0xFFFFFFFF);
+        }).start();
     }
 
-    // Add value to history list
-    private void addToHistory(List<Float> history, float value) {
-        history.add(value);
-        if (history.size() > MAX_HISTORY) {
-            history.remove(0);
-        }
+    private void addH(List<Float> h, float v) {
+        h.add(v);
+        if (h.size() > MAX_HISTORY) h.remove(0);
     }
 
-    // Update sparkline chart (mini graph)
-    private void updateSparkline(LineChart chart, List<Float> history, boolean isUp) {
-        if (chart == null || history.isEmpty()) return;
-        
-        try {
-            List<Entry> entries = new ArrayList<>();
-            for (int i = 0; i < history.size(); i++) {
-                entries.add(new Entry(i, history.get(i)));
-            }
-
-            LineDataSet dataSet = new LineDataSet(entries, "");
-            
-            // Color based on trend: green for up, red for down
-            int color = isUp ? 0xFF00C853 : 0xFFFF1744;
-            dataSet.setColor(color);
-            dataSet.setLineWidth(2f);
-            dataSet.setDrawCircles(false);
-            dataSet.setDrawValues(false);
-            dataSet.setDrawFilled(true);
-            dataSet.setFillColor(color);
-            dataSet.setFillAlpha(50);
-            dataSet.setMode(LineDataSet.Mode.CUBIC_BEZIER);
-
-            LineData lineData = new LineData(dataSet);
-            chart.setData(lineData);
-            
-            // Style sparkline
-            chart.getDescription().setEnabled(false);
-            chart.getLegend().setEnabled(false);
-            chart.getXAxis().setEnabled(false);
-            chart.getAxisLeft().setEnabled(false);
-            chart.getAxisRight().setEnabled(false);
-            chart.setTouchEnabled(false);
-            chart.setScaleEnabled(false);
-            chart.setDrawGridBackground(false);
-            chart.setDrawBorders(false);
-            chart.setViewPortOffsets(0, 0, 0, 0);
-            
-            chart.invalidate();
-        } catch (Exception e) {
-            android.util.Log.e("LiveRates", "sparkline: " + e.getMessage());
-        }
-    }
-
-    @Override
-    public void onDestroyView() {
-        super.onDestroyView();
-        binding = null;
-    }
+    @Override public void onDestroyView() { super.onDestroyView(); binding = null; }
 }

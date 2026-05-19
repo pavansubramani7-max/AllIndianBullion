@@ -4,58 +4,156 @@
     android:layout_height="wrap_content"
     android:orientation="vertical"
     android:layout_marginBottom="10dp"
-    android:background="@drawable/bg_card_subtle">
+    android:background="@drawable/bg_section_card">
 
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+    <!-- Header -->
+    <LinearLayout android:layout_width="match_parent" android:layout_height="44dp"
         android:orientation="horizontal" android:gravity="center_vertical"
         android:paddingStart="14dp" android:paddingEnd="14dp"
-        android:paddingTop="10dp" android:paddingBottom="10dp"
-        android:background="#1A1200">
-        <TextView android:id="@+id/tv_state" android:layout_width="wrap_content"
-            android:layout_height="wrap_content" android:textColor="@color/gold_primary"
-            android:textSize="13sp" android:textStyle="bold" android:text="Maharashtra"/>
-        <TextView android:id="@+id/tv_city" android:layout_width="wrap_content"
-            android:layout_height="wrap_content" android:textColor="@color/text_secondary"
-            android:textSize="12sp" android:layout_marginStart="6dp" android:text="(Mumbai)"/>
+        android:background="@color/card_header_bg">
+        <TextView android:id="@+id/tv_state"
+            android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:textColor="@color/gold_primary"
+            android:textSize="14sp" android:textStyle="bold" android:text="Maharashtra"/>
+        <TextView android:id="@+id/tv_city"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:textColor="@color/text_secondary"
+            android:textSize="12sp" android:text="Mumbai"
+            android:layout_marginEnd="8dp"/>
+        <!-- GST Badge -->
+        <TextView android:id="@+id/tv_gst_badge"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="incl. 3% GST"
+            android:textColor="@color/gold_primary"
+            android:textSize="9sp" android:textStyle="bold"
+            android:paddingStart="5dp" android:paddingEnd="5dp"
+            android:paddingTop="2dp" android:paddingBottom="2dp"
+            android:background="@drawable/bg_pill_gold_border"
+            android:layout_marginEnd="6dp"/>
+        <View android:layout_width="6dp" android:layout_height="6dp"
+            android:background="@drawable/bg_live_dot"/>
     </LinearLayout>
 
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
         android:orientation="vertical" android:padding="14dp">
 
+        <!-- Gold 24K row -->
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="8dp">
-            <TextView android:layout_width="0dp" android:layout_height="wrap_content"
-                android:layout_weight="1" android:text="Gold 24K (10g)"
-                android:textColor="@color/text_secondary" android:textSize="12sp"/>
-            <TextView android:id="@+id/tv_gold24k" android:layout_width="wrap_content"
-                android:layout_height="wrap_content" android:textColor="@color/text_primary"
-                android:textSize="13sp" android:textStyle="bold" android:layout_marginEnd="8dp" android:text="₹0"/>
-            <TextView android:id="@+id/tv_change_gold" android:layout_width="wrap_content"
-                android:layout_height="wrap_content" android:textColor="@color/price_up"
-                android:textSize="11sp" android:text="▲ 0"/>
+            android:orientation="horizontal" android:gravity="center_vertical"
+            android:layout_marginBottom="8dp">
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                android:layout_weight="1" android:orientation="vertical">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="🥇 Gold 24K / 10g (incl. GST)"
+                    android:textColor="@color/gold_primary" android:textSize="11sp" android:textStyle="bold"/>
+                <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:orientation="horizontal" android:gravity="center_vertical"
+                    android:layout_marginTop="2dp">
+                    <TextView android:id="@+id/tv_gold24k"
+                        android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:textColor="@color/white" android:textSize="20sp"
+                        android:textStyle="bold" android:text="₹0"/>
+                    <TextView android:id="@+id/tv_gold24k_per_gram"
+                        android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:textColor="@color/text_muted" android:textSize="10sp"
+                        android:layout_marginStart="8dp" android:text="₹0/g"/>
+                </LinearLayout>
+                <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:orientation="horizontal" android:layout_marginTop="4dp">
+                    <TextView android:id="@+id/tv_change_gold"
+                        android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:textColor="@color/price_up" android:textSize="11sp"
+                        android:paddingStart="6dp" android:paddingEnd="6dp"
+                        android:paddingTop="2dp" android:paddingBottom="2dp"
+                        android:background="@drawable/bg_price_up" android:text="▲ 0"/>
+                    <TextView android:id="@+id/tv_gold_high"
+                        android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:textColor="@color/price_up" android:textSize="10sp"
+                        android:layout_marginStart="8dp" android:text="H: --"/>
+                    <TextView android:id="@+id/tv_gold_low"
+                        android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:textColor="@color/price_down" android:textSize="10sp"
+                        android:layout_marginStart="6dp" android:text="L: --"/>
+                </LinearLayout>
+            </LinearLayout>
+            <com.github.mikephil.charting.charts.LineChart
+                android:id="@+id/gold_sparkline"
+                android:layout_width="90dp" android:layout_height="50dp"/>
         </LinearLayout>
 
+        <View android:layout_width="match_parent" android:layout_height="1dp"
+            android:background="@color/divider_color" android:layout_marginBottom="8dp"/>
+
+        <!-- Gold 22K + 18K row -->
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="8dp">
-            <TextView android:layout_width="0dp" android:layout_height="wrap_content"
-                android:layout_weight="1" android:text="Gold 22K (10g)"
-                android:textColor="@color/text_secondary" android:textSize="12sp"/>
-            <TextView android:id="@+id/tv_gold22k" android:layout_width="wrap_content"
-                android:layout_height="wrap_content" android:textColor="@color/text_primary"
-                android:textSize="13sp" android:textStyle="bold" android:text="₹0"/>
+            android:orientation="horizontal" android:layout_marginBottom="8dp">
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                android:layout_weight="1" android:orientation="vertical">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="Gold 22K / 10g" android:textColor="@color/text_secondary"
+                    android:textSize="11sp"/>
+                <TextView android:id="@+id/tv_gold22k"
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:textColor="@color/gold_light" android:textSize="15sp"
+                    android:textStyle="bold" android:text="₹0" android:layout_marginTop="2dp"/>
+            </LinearLayout>
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                android:layout_weight="1" android:orientation="vertical">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="Gold 18K / 10g" android:textColor="@color/text_secondary"
+                    android:textSize="11sp"/>
+                <TextView android:id="@+id/tv_gold18k"
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:textColor="@color/gold_light" android:textSize="15sp"
+                    android:textStyle="bold" android:text="₹0" android:layout_marginTop="2dp"/>
+            </LinearLayout>
         </LinearLayout>
 
+        <View android:layout_width="match_parent" android:layout_height="1dp"
+            android:background="@color/divider_color" android:layout_marginBottom="8dp"/>
+
+        <!-- Silver row -->
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
             android:orientation="horizontal" android:gravity="center_vertical">
-            <TextView android:layout_width="0dp" android:layout_height="wrap_content"
-                android:layout_weight="1" android:text="Silver 1kg"
-                android:textColor="@color/text_secondary" android:textSize="12sp"/>
-            <TextView android:id="@+id/tv_silver" android:layout_width="wrap_content"
-                android:layout_height="wrap_content" android:textColor="@color/text_primary"
-                android:textSize="13sp" android:textStyle="bold" android:layout_marginEnd="8dp" android:text="₹0"/>
-            <TextView android:id="@+id/tv_change_silver" android:layout_width="wrap_content"
-                android:layout_height="wrap_content" android:textColor="@color/price_up"
-                android:textSize="11sp" android:text="▲ 0"/>
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                android:layout_weight="1" android:orientation="vertical">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="🥈 Silver / kg (incl. GST)"
+                    android:textColor="@color/silver_primary" android:textSize="11sp" android:textStyle="bold"/>
+                <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:orientation="horizontal" android:gravity="center_vertical"
+                    android:layout_marginTop="2dp">
+                    <TextView android:id="@+id/tv_silver"
+                        android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:textColor="@color/white" android:textSize="20sp"
+                        android:textStyle="bold" android:text="₹0"/>
+                    <TextView android:id="@+id/tv_silver_per_gram"
+                        android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:textColor="@color/text_muted" android:textSize="10sp"
+                        android:layout_marginStart="8dp" android:text="₹0/g"/>
+                </LinearLayout>
+                <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:orientation="horizontal" android:layout_marginTop="4dp">
+                    <TextView android:id="@+id/tv_change_silver"
+                        android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:textColor="@color/price_up" android:textSize="11sp"
+                        android:paddingStart="6dp" android:paddingEnd="6dp"
+                        android:paddingTop="2dp" android:paddingBottom="2dp"
+                        android:background="@drawable/bg_price_up" android:text="▲ 0"/>
+                    <TextView android:id="@+id/tv_silver_high"
+                        android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:textColor="@color/price_up" android:textSize="10sp"
+                        android:layout_marginStart="8dp" android:text="H: --"/>
+                    <TextView android:id="@+id/tv_silver_low"
+                        android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:textColor="@color/price_down" android:textSize="10sp"
+                        android:layout_marginStart="6dp" android:text="L: --"/>
+                </LinearLayout>
+            </LinearLayout>
+            <com.github.mikephil.charting.charts.LineChart
+                android:id="@+id/silver_sparkline"
+                android:layout_width="90dp" android:layout_height="50dp"/>
         </LinearLayout>
 
     </LinearLayout>
