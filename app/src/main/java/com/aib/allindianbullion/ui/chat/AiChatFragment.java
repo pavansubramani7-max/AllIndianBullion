@@ -6,7 +6,6 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
 import android.app.Dialog;
-import android.os.Build;
 import android.view.Window;
 import android.view.WindowManager;
 import androidx.annotation.NonNull;
@@ -28,9 +27,7 @@ public class AiChatFragment extends DialogFragment {
             window.setLayout(WindowManager.LayoutParams.MATCH_PARENT,
                              WindowManager.LayoutParams.MATCH_PARENT);
             window.setBackgroundDrawableResource(android.R.color.transparent);
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                window.setDecorFitsSystemWindows(false);
-            }
+            window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
         }
     }
 
@@ -63,12 +60,13 @@ public class AiChatFragment extends DialogFragment {
         ViewModelHolder.getInstance(requireContext())
                 .priceLiveData.observe(getViewLifecycleOwner(), bot::setCurrentPrice);
 
-        // RecyclerView
+        // RecyclerView — stack from end so newest messages are at bottom
         adapter = new ChatAdapter();
         LinearLayoutManager llm = new LinearLayoutManager(requireContext());
         llm.setStackFromEnd(true);
         binding.recyclerChat.setLayoutManager(llm);
         binding.recyclerChat.setAdapter(adapter);
+        binding.recyclerChat.setHasFixedSize(false);
 
         // Welcome message
         addBotMessage("Namaste! 🙏 I'm AIBullionBot.\n\nAsk me anything about gold, silver, MCX rates, city prices, GST, or investment tips!\n\nTry the quick prompts below ↓");
@@ -102,6 +100,7 @@ public class AiChatFragment extends DialogFragment {
             chip.setTextColor(0xFFD4AF37);
             chip.setChipStrokeColorResource(R.color.gold_dark);
             chip.setChipStrokeWidth(1f);
+            chip.setElevation(4f);
             chip.setOnClickListener(v -> processMessage(prompt));
             binding.chipGroupQuick.addView(chip);
         }
@@ -115,23 +114,22 @@ public class AiChatFragment extends DialogFragment {
     }
 
     private void processMessage(String text) {
-        // Add user message
         adapter.addMessage(new ChatMessage(text, ChatMessage.Type.USER));
         scrollToBottom();
 
-        // Show typing indicator
         adapter.addMessage(new ChatMessage("...", ChatMessage.Type.TYPING));
         scrollToBottom();
 
-        // Ask bot
         bot.ask(text, new AIBullionBot.BotCallback() {
             @Override public void onResponse(String reply) {
+                if (!isAdded() || binding == null) return;
                 requireActivity().runOnUiThread(() -> {
                     adapter.removeTyping();
                     addBotMessage(reply);
                 });
             }
             @Override public void onError(String fallback) {
+                if (!isAdded() || binding == null) return;
                 requireActivity().runOnUiThread(() -> {
                     adapter.removeTyping();
                     addBotMessage(fallback != null ? fallback
@@ -147,8 +145,11 @@ public class AiChatFragment extends DialogFragment {
     }
 
     private void scrollToBottom() {
-        binding.recyclerChat.post(() ->
-                binding.recyclerChat.smoothScrollToPosition(adapter.getItemCount() - 1));
+        binding.recyclerChat.post(() -> {
+            int count = adapter.getItemCount();
+            if (count > 0)
+                binding.recyclerChat.smoothScrollToPosition(count - 1);
+        });
     }
 
     @Override public void onDestroyView() {

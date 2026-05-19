@@ -4,44 +4,65 @@
     android:layout_height="wrap_content"
     android:orientation="horizontal"
     android:gravity="start"
-    android:paddingTop="4dp"
-    android:paddingBottom="4dp">
+    android:paddingTop="6dp"
+    android:paddingBottom="6dp"
+    android:paddingStart="8dp"
+    android:paddingEnd="8dp">
 
-    <TextView
-        android:layout_width="32dp"
-        android:layout_height="32dp"
-        android:text="🤖"
-        android:textSize="16sp"
-        android:gravity="center"
-        android:layout_marginEnd="8dp"
-        android:layout_marginTop="4dp"/>
-
+    <!-- Bot avatar -->
     <LinearLayout
+        android:layout_width="38dp"
+        android:layout_height="38dp"
+        android:gravity="center"
+        android:layout_marginEnd="10dp"
+        android:layout_marginTop="4dp"
+        android:background="@drawable/bg_gold_card"
+        android:elevation="6dp">
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="🤖"
+            android:textSize="18sp"/>
+    </LinearLayout>
+
+    <!-- 3D typing bubble -->
+    <androidx.cardview.widget.CardView
+        xmlns:app="http://schemas.android.com/apk/res-auto"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:background="@drawable/bg_chat_bot"
-        android:paddingStart="16dp"
-        android:paddingEnd="16dp"
-        android:paddingTop="12dp"
-        android:paddingBottom="12dp"
-        android:orientation="horizontal"
-        android:gravity="center_vertical">
+        app:cardBackgroundColor="#1E1A0A"
+        app:cardCornerRadius="18dp"
+        app:cardElevation="8dp"
+        app:cardMaxElevation="12dp">
 
-        <View
-            android:layout_width="8dp"
-            android:layout_height="8dp"
-            android:background="@drawable/bg_live_dot"
-            android:layout_marginEnd="4dp"/>
-        <View
-            android:layout_width="8dp"
-            android:layout_height="8dp"
-            android:background="@drawable/bg_live_dot"
-            android:alpha="0.6"
-            android:layout_marginEnd="4dp"/>
-        <View
-            android:layout_width="8dp"
-            android:layout_height="8dp"
-            android:background="@drawable/bg_live_dot"
-            android:alpha="0.3"/>
-    </LinearLayout>
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_chat_bot"
+            android:paddingStart="18dp"
+            android:paddingEnd="18dp"
+            android:paddingTop="14dp"
+            android:paddingBottom="14dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+
+            <View
+                android:id="@+id/dot1"
+                android:layout_width="9dp"
+                android:layout_height="9dp"
+                android:background="@drawable/bg_live_dot"
+                android:layout_marginEnd="5dp"/>
+            <View
+                android:id="@+id/dot2"
+                android:layout_width="9dp"
+                android:layout_height="9dp"
+                android:background="@drawable/bg_live_dot"
+                android:layout_marginEnd="5dp"/>
+            <View
+                android:id="@+id/dot3"
+                android:layout_width="9dp"
+                android:layout_height="9dp"
+                android:background="@drawable/bg_live_dot"/>
+        </LinearLayout>
+    </androidx.cardview.widget.CardView>
 </LinearLayout>

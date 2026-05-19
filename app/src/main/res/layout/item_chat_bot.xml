@@ -4,47 +4,73 @@
     android:layout_height="wrap_content"
     android:orientation="horizontal"
     android:gravity="start"
-    android:paddingTop="4dp"
-    android:paddingBottom="4dp">
+    android:paddingTop="6dp"
+    android:paddingBottom="6dp"
+    android:paddingStart="8dp"
+    android:paddingEnd="8dp">
 
-    <TextView
-        android:layout_width="32dp"
-        android:layout_height="32dp"
-        android:text="🤖"
-        android:textSize="16sp"
+    <!-- Bot avatar with 3D glow -->
+    <LinearLayout
+        android:layout_width="38dp"
+        android:layout_height="38dp"
         android:gravity="center"
-        android:layout_marginEnd="8dp"
-        android:layout_marginTop="4dp"/>
+        android:layout_marginEnd="10dp"
+        android:layout_marginTop="4dp"
+        android:background="@drawable/bg_gold_card"
+        android:elevation="6dp">
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="🤖"
+            android:textSize="18sp"/>
+    </LinearLayout>
 
     <LinearLayout
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:layout_marginEnd="60dp">
+        android:layout_marginEnd="56dp">
 
-        <TextView
-            android:id="@+id/tv_chat_text"
+        <!-- 3D bubble with elevation shadow -->
+        <androidx.cardview.widget.CardView
+            xmlns:app="http://schemas.android.com/apk/res-auto"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:background="@drawable/bg_chat_bot"
-            android:textColor="@color/text_primary"
-            android:textSize="14sp"
-            android:lineSpacingMultiplier="1.4"
-            android:paddingStart="14dp"
-            android:paddingEnd="14dp"
-            android:paddingTop="10dp"
-            android:paddingBottom="10dp"
-            android:maxWidth="260dp"
-            android:text="Bot reply"/>
+            app:cardBackgroundColor="#1E1A0A"
+            app:cardCornerRadius="18dp"
+            app:cardElevation="8dp"
+            app:cardMaxElevation="12dp">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:background="@drawable/bg_chat_bot"
+                android:paddingStart="14dp"
+                android:paddingEnd="14dp"
+                android:paddingTop="10dp"
+                android:paddingBottom="10dp">
+
+                <TextView
+                    android:id="@+id/tv_chat_text"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="#FFFFFF"
+                    android:textSize="14sp"
+                    android:lineSpacingMultiplier="1.5"
+                    android:maxWidth="260dp"
+                    android:text="Bot reply"/>
+            </LinearLayout>
+        </androidx.cardview.widget.CardView>
 
         <TextView
             android:id="@+id/tv_chat_time"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textColor="@color/text_muted"
+            android:textColor="#555555"
             android:textSize="10sp"
-            android:layout_marginTop="3dp"
-            android:layout_marginStart="4dp"
+            android:layout_marginTop="4dp"
+            android:layout_marginStart="6dp"
             android:text="12:00 PM"/>
     </LinearLayout>
 </LinearLayout>
